@@ -8,18 +8,30 @@ import (
 	"github.com/danielgtaylor/huma/v2/adapters/humago"
 
 	"servicio-iva/internal/api"
+	"servicio-iva/internal/config"
 )
 
 func main() {
+	cfg, err := config.Cargar()
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	mux := http.NewServeMux()
 
-	config := huma.DefaultConfig("Servicio IVA", "0.1.0")
-	config.OpenAPIPath = "/api/openapi"
-	config.DocsPath = "/api/docs"
+	humaCfg := huma.DefaultConfig("Servicio IVA", "0.1.0")
+	if cfg.Entorno == "prod" {
+		// En prod no se publican ni la documentación ni el contrato.
+		humaCfg.OpenAPIPath = ""
+		humaCfg.DocsPath = ""
+	} else {
+		humaCfg.OpenAPIPath = "/api/openapi"
+		humaCfg.DocsPath = "/api/docs"
+	}
 
-	humaAPI := humago.New(mux, config)
+	humaAPI := humago.New(mux, humaCfg)
 	api.RegistrarSalud(humaAPI)
 
-	log.Println("servicio escuchando en :8080")
-	log.Fatal(http.ListenAndServe(":8080", mux))
+	log.Println("servicio escuchando en :" + cfg.Puerto)
+	log.Fatal(http.ListenAndServe(":"+cfg.Puerto, mux))
 }
