@@ -33,6 +33,7 @@ func main() {
 
 	humaAPI := humago.New(mux, humaCfg)
 	api.RegistrarSalud(humaAPI)
+	api.RegistrarPeriodos(humaAPI)
 
 	log.Println("servicio escuchando en :" + cfg.Puerto)
 	log.Fatal(http.ListenAndServe(":"+cfg.Puerto, mux))
