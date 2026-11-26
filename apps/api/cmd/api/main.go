@@ -9,6 +9,8 @@ import (
 
 	"servicio-iva/internal/api"
 	"servicio-iva/internal/config"
+
+	_ "time/tzdata"
 )
 
 func main() {
