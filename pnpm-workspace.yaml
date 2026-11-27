@@ -1,0 +1,13 @@
+packages:
+  - apps/web
+
+catalog:
+  "@types/react": 19.2.18
+  "@types/react-dom": 19.2.7
+  "@vitejs/plugin-react": 6.0.4
+  msw: 2.15.0
+  prettier: 3.9.6
+  react: 19.2.8
+  react-dom: 19.2.8
+  typescript: 6.0.3
+  vite: 8.1.5
