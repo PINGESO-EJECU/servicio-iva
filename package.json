@@ -9,9 +9,16 @@
     "dev": "pnpm --filter @servicio-iva/web dev",
     "typecheck": "pnpm --filter @servicio-iva/web typecheck",
     "build": "pnpm --filter @servicio-iva/web build",
-    "format:check": "prettier --check apps/web .prettierrc.json package.json pnpm-workspace.yaml README.md"
+    "test": "pnpm --filter @servicio-iva/web test",
+    "format:check": "prettier --check apps/web .prettierrc.json package.json pnpm-workspace.yaml README.md",
+    "codegen:openapi": "cd apps/api && go run ./cmd/api -openapi > ../../contracts/openapi.yaml",
+    "codegen:types": "pnpm --filter @servicio-iva/web exec openapi-typescript ../../contracts/openapi.yaml -o src/api/schema.d.ts",
+    "codegen": "pnpm codegen:openapi && pnpm codegen:types"
   },
   "devDependencies": {
-    "prettier": "catalog:"
+    "lefthook": "2.1.10",
+    "oxlint": "1.75.0",
+    "prettier": "catalog:",
+    "prettier-plugin-tailwindcss": "0.8.1"
   }
 }
