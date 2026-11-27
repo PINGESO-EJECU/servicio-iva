@@ -1,0 +1,21 @@
+body {
+  box-sizing: border-box;
+  min-height: 100vh;
+  margin: 0;
+  border-block-start: 4px solid #176f68;
+  background: linear-gradient(180deg, #edf5f4, #f5f7f9 24rem);
+  color: #182d3b;
+  font-family: system-ui, sans-serif;
+}
+
+.demostracion {
+  width: min(64rem, calc(100% - 3rem));
+  margin-inline: auto;
+  padding-block: clamp(2.25rem, 7vw, 5rem) 2rem;
+}
+
+@media (max-width: 35rem) {
+  .demostracion {
+    width: calc(100% - 1.5rem);
+  }
+}

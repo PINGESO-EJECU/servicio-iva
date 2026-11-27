@@ -1,0 +1,17 @@
+{
+  "name": "servicio-iva",
+  "private": true,
+  "packageManager": "pnpm@10.13.1",
+  "engines": {
+    "node": "22.22.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @servicio-iva/web dev",
+    "typecheck": "pnpm --filter @servicio-iva/web typecheck",
+    "build": "pnpm --filter @servicio-iva/web build",
+    "format:check": "prettier --check apps/web .prettierrc.json package.json pnpm-workspace.yaml README.md"
+  },
+  "devDependencies": {
+    "prettier": "catalog:"
+  }
+}
