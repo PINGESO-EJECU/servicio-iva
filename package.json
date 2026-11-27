@@ -10,6 +10,7 @@
     "typecheck": "pnpm --filter @servicio-iva/web typecheck",
     "build": "pnpm --filter @servicio-iva/web build",
     "test": "pnpm --filter @servicio-iva/web test",
+    "test:api": "go -C apps/api test ./...",
     "format:check": "prettier --check apps/web .prettierrc.json package.json pnpm-workspace.yaml README.md",
     "codegen:openapi": "cd apps/api && go run ./cmd/api -openapi > ../../contracts/openapi.yaml",
     "codegen:types": "pnpm --filter @servicio-iva/web exec openapi-typescript ../../contracts/openapi.yaml -o src/api/schema.d.ts",
