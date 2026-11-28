@@ -24,15 +24,27 @@ catalogs:
     jsdom:
       specifier: 26.1.0
       version: 26.1.0
+    lefthook:
+      specifier: 2.1.10
+      version: 2.1.10
     msw:
       specifier: 2.15.0
       version: 2.15.0
+    openapi-fetch:
+      specifier: 0.15.2
+      version: 0.15.2
     openapi-typescript:
       specifier: 7.13.0
       version: 7.13.0
+    oxlint:
+      specifier: 1.75.0
+      version: 1.75.0
     prettier:
       specifier: 3.9.6
       version: 3.9.6
+    prettier-plugin-tailwindcss:
+      specifier: 0.8.1
+      version: 0.8.1
     react:
       specifier: 19.2.8
       version: 19.2.8
@@ -54,20 +66,23 @@ importers:
   .:
     devDependencies:
       lefthook:
-        specifier: 2.1.10
+        specifier: 'catalog:'
         version: 2.1.10
       oxlint:
-        specifier: 1.75.0
+        specifier: 'catalog:'
         version: 1.75.0
       prettier:
         specifier: 'catalog:'
         version: 3.9.6
       prettier-plugin-tailwindcss:
-        specifier: 0.8.1
+        specifier: 'catalog:'
         version: 0.8.1(prettier@3.9.6)
 
   apps/web:
     dependencies:
+      openapi-fetch:
+        specifier: 'catalog:'
+        version: 0.15.2
       react:
         specifier: 'catalog:'
         version: 19.2.8
@@ -982,6 +997,12 @@ packages:
   obug@2.2.1:
     resolution: {integrity: sha512-XrsrhT5sybtKI6wakr2SPOlGZWWYbUXZ7a0jT8/QOeAPau+1X/bSegNe5YR75oJmEZQbKningirmGOEJCIk61Q==}
     engines: {node: '>=12.20.0'}
+
+  openapi-fetch@0.15.2:
+    resolution: {integrity: sha512-rdYTzUmSsJevmNqg7fwUVGuKc2Gfb9h6ph74EVPkPfIGJaZTfqdIbJahtbJ3qg1LKinln30hqZniLnKpH0RJBg==}
+
+  openapi-typescript-helpers@0.0.15:
+    resolution: {integrity: sha512-opyTPaunsklCBpTK8JGef6mfPhLSnyy5a0IN9vKtx3+4aExf+KxEqYwIy3hqkedXIB97u357uLMJsOnm3GVjsw==}
 
   openapi-typescript@7.13.0:
     resolution: {integrity: sha512-EFP392gcqXS7ntPvbhBzbF8TyBA+baIYEm791Hy5YkjDYKTnk/Tn5OQeKm5BIZvJihpp8Zzr4hzx0Irde1LNGQ==}
@@ -2153,6 +2174,12 @@ snapshots:
   nwsapi@2.2.28: {}
 
   obug@2.2.1: {}
+
+  openapi-fetch@0.15.2:
+    dependencies:
+      openapi-typescript-helpers: 0.0.15
+
+  openapi-typescript-helpers@0.0.15: {}
 
   openapi-typescript@7.13.0(typescript@6.0.3):
     dependencies:

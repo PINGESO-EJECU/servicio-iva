@@ -9,9 +9,10 @@ import (
 
 // Config guarda la configuración del servicio.
 type Config struct {
-	Puerto  string
-	Entorno string         // dev, test o prod
-	Zona    *time.Location // zona horaria para armar los períodos del IVA
+	Puerto       string
+	Entorno      string         // dev, test o prod
+	Zona         *time.Location // zona horaria para armar los períodos del IVA
+	BaseDatosURL string
 }
 
 // Cargar lee la configuración desde variables de entorno.
@@ -30,6 +31,7 @@ func Cargar() (Config, error) {
 	puerto := leer("API_PORT")
 	entorno := leer("API_ENV")
 	tz := leer("TZ")
+	baseDatosURL := leer("DATABASE_URL")
 
 	if len(faltan) > 0 {
 		return Config{}, fmt.Errorf("faltan variables de entorno: %s", strings.Join(faltan, ", "))
@@ -44,5 +46,5 @@ func Cargar() (Config, error) {
 		return Config{}, fmt.Errorf("TZ inválida %q: %w", tz, err)
 	}
 
-	return Config{Puerto: puerto, Entorno: entorno, Zona: zona}, nil
+	return Config{Puerto: puerto, Entorno: entorno, Zona: zona, BaseDatosURL: baseDatosURL}, nil
 }

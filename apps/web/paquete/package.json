@@ -1,0 +1,37 @@
+{
+  "name": "@sebastianeytor/servicio-iva-ui",
+  "version": "0.1.0",
+  "versionContrato": "0.1.0",
+  "description": "Microcomponente React para consultar y exportar períodos de IVA",
+  "type": "module",
+  "types": "./dist/tipos/componentes/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/tipos/componentes/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./estilos.css": {
+      "types": "./dist/tipos/estilos.d.ts",
+      "default": "./dist/estilos.css"
+    },
+    "./openapi.yaml": "./dist/openapi.yaml"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "peerDependencies": {
+    "react": "19.2.8"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Sebastianeytor/servicio-iva.git",
+    "directory": "apps/web/paquete"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  }
+}

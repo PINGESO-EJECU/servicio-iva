@@ -183,6 +183,66 @@ paths:
       summary: Lista el IVA por mes
       tags:
         - IVA
+  /api/periodos-iva/exportaciones:
+    get:
+      description: Exporta Mes (AAAA-MM), Ventas netas, IVA débito y Total. Los importes son enteros en pesos chilenos.
+      operationId: exportar-periodos-iva
+      parameters:
+        - description: Primer mes a incluir (AAAA-MM)
+          example: 2026-01
+          explode: false
+          in: query
+          name: desde
+          schema:
+            description: Primer mes a incluir (AAAA-MM)
+            examples:
+              - 2026-01
+            pattern: ^[0-9]{4}-(0[1-9]|1[0-2])$
+            type: string
+        - description: Último mes a incluir (AAAA-MM)
+          example: 2026-12
+          explode: false
+          in: query
+          name: hasta
+          schema:
+            description: Último mes a incluir (AAAA-MM)
+            examples:
+              - 2026-12
+            pattern: ^[0-9]{4}-(0[1-9]|1[0-2])$
+            type: string
+      responses:
+        "200":
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                contentMediaType: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+          description: Libro Excel XLSX con los períodos seleccionados
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            Content-Disposition:
+              schema:
+                description: Descarga con nombre resumen-iva.xlsx
+                type: string
+            Content-Type:
+              schema:
+                type: string
+        "422":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+      summary: Descarga los períodos de IVA en Excel
+      tags:
+        - IVA
   /healthz:
     get:
       operationId: salud-vivo
@@ -200,5 +260,30 @@ paths:
                 $ref: "#/components/schemas/ErrorModel"
           description: Error
       summary: El proceso está vivo
+      tags:
+        - Salud
+  /readyz:
+    get:
+      operationId: salud-listo
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SaludOutputBody"
+          description: OK
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Internal Server Error
+        "503":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ErrorModel"
+          description: Service Unavailable
+      summary: PostgreSQL acepta conexiones
       tags:
         - Salud

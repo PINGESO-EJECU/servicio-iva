@@ -5,16 +5,9 @@ import (
 	"net/http"
 
 	"github.com/danielgtaylor/huma/v2"
-)
 
-// PeriodoIVA es el resumen de IVA de un mes.
-type PeriodoIVA struct {
-	Periodo      string `json:"periodo" example:"2026-11" doc:"Mes, formato AAAA-MM"`
-	Neto         int64  `json:"neto" example:"7352941" doc:"Ventas netas del mes, en pesos"`
-	IVA          int64  `json:"iva" example:"1397059" doc:"IVA débito del mes, en pesos"`
-	Total        int64  `json:"total" example:"8750000" doc:"Ventas del mes con IVA, en pesos"`
-	IVAAcumulado int64  `json:"ivaAcumulado" example:"4989496" doc:"IVA acumulado del año hasta este mes, en pesos"`
-}
+	"servicio-iva/internal/service"
+)
 
 // ListarPeriodosInput son los filtros opcionales del listado.
 type ListarPeriodosInput struct {
@@ -25,7 +18,7 @@ type ListarPeriodosInput struct {
 // ListarPeriodosOutput es la respuesta del listado.
 type ListarPeriodosOutput struct {
 	Body struct {
-		Periodos []PeriodoIVA `json:"periodos"`
+		Periodos []service.PeriodoIVA `json:"periodos"`
 	}
 }
 
@@ -38,29 +31,22 @@ func RegistrarPeriodos(a huma.API) {
 		Summary:     "Lista el IVA por mes",
 		Description: "Para cada mes devuelve ventas netas, IVA débito, total e IVA acumulado del año. Por ahora responde datos simulados.",
 		Tags:        []string{"IVA"},
-	}, func(ctx context.Context, input *ListarPeriodosInput) (*ListarPeriodosOutput, error) {
-		if input.Desde != "" && input.Hasta != "" && input.Desde > input.Hasta {
-			return nil, huma.Error422UnprocessableEntity("desde no puede ser posterior a hasta")
+	}, func(_ context.Context, input *ListarPeriodosInput) (*ListarPeriodosOutput, error) {
+		periodos, err := seleccionarPeriodos(input)
+		if err != nil {
+			return nil, err
 		}
-
 		out := &ListarPeriodosOutput{}
-		out.Body.Periodos = []PeriodoIVA{}
-		for _, p := range periodosSimulados {
-			if input.Desde != "" && p.Periodo < input.Desde {
-				continue
-			}
-			if input.Hasta != "" && p.Periodo > input.Hasta {
-				continue
-			}
-			out.Body.Periodos = append(out.Body.Periodos, p)
-		}
+		out.Body.Periodos = periodos
 		return out, nil
 	})
+	registrarExportacion(a)
 }
 
-// periodosSimulados reemplaza los datos reales mientras no tengamos la API del Grupo 9.
-var periodosSimulados = []PeriodoIVA{
-	{Periodo: "2026-09", Neto: 8403361, IVA: 1596639, Total: 10000000, IVAAcumulado: 1596639},
-	{Periodo: "2026-10", Neto: 10504202, IVA: 1995798, Total: 12500000, IVAAcumulado: 3592437},
-	{Periodo: "2026-11", Neto: 7352941, IVA: 1397059, Total: 8750000, IVAAcumulado: 4989496},
+func seleccionarPeriodos(input *ListarPeriodosInput) ([]service.PeriodoIVA, error) {
+	periodos, err := service.ListarPeriodos(input.Desde, input.Hasta)
+	if err != nil {
+		return nil, huma.Error422UnprocessableEntity(err.Error())
+	}
+	return periodos, nil
 }

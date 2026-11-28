@@ -6,13 +6,13 @@ pre-commit:
       run: pnpm exec prettier --write --ignore-unknown {staged_files}
       stage_fixed: true
     lint:
-      run: pnpm exec oxlint --deny-warnings
+      run: pnpm lint:web
     go-fmt:
       glob: "*.go"
-      run: gofmt -w {staged_files} && go -C apps/api vet ./...
+      run: gofmt -w {staged_files} && pnpm lint:go
       stage_fixed: true
     secretos:
-      run: gitleaks protect --staged --redact --no-banner
+      run: gitleaks git --staged --redact=100 --no-banner
 
 pre-push:
   parallel: true

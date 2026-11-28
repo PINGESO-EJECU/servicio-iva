@@ -1,6 +1,7 @@
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { ResumenIVA } from "./componentes/resumen-iva/resumen-iva"
+import "./componentes/resumen-iva/resumen-iva.css"
 import "./demostracion.css"
 
 const contenedor = document.getElementById("raiz")
@@ -12,13 +13,22 @@ if (!contenedor) {
 const raiz = createRoot(contenedor)
 
 async function montarDemostracion() {
+  const demoLocal = import.meta.env.MODE !== "docker"
   try {
-    const { iniciarMocks } = await import("./mocks/navegador")
-    await iniciarMocks()
+    if (demoLocal) {
+      const { iniciarMocks } = await import("./mocks/navegador")
+      await iniciarMocks()
+    }
     raiz.render(
       <StrictMode>
         <main className="demostracion">
-          <ResumenIVA urlBaseApi={window.location.origin} datosSimulados />
+          <ResumenIVA
+            urlBaseApi={window.location.origin}
+            datosSimulados
+            etiquetaSimulacion={
+              demoLocal ? "Datos simulados · demo local" : "Datos simulados · API Go"
+            }
+          />
         </main>
       </StrictMode>,
     )
