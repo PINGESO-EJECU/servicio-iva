@@ -38,9 +38,11 @@ MSW. `seguridad` y `imagen` revisan la dependencia y los artefactos que la inclu
   que incluye Go 1.26.5 y dependencias del módulo de Goose. Los hallazgos de imagen
   tienen corrección disponible.
 
-Gitleaks, Hadolint y Dockle pasaron con los umbrales configurados. Los hallazgos de
-versiones fijadas requieren que el jefe de proyecto apruebe y registre sus reemplazos
-en el DAS y que el equipo vuelva a ejecutar los controles en el PR de actualización.
+Gitleaks, Hadolint y Dockle pasaron con los umbrales configurados. El grupo debe mantener
+las versiones fijadas por el DAS y presentar los resultados de `govulncheck`,
+`pnpm audit` y Trivy al jefe de proyecto para definir el procedimiento de cada control.
+Si se aprueba una excepción de Trivy, el DAS pide registrar el CVE, el motivo y la
+fecha de revisión en `.trivyignore.yaml`.
 
 ## Configuración administrada
 
@@ -95,5 +97,6 @@ descarga XLSX por el proxy. Consulta los [pendientes funcionales](pendientes-fun
 para los acuerdos sobre ventas, persistencia y autenticación.
 
 El Hito 0 requiere el pipeline aprobado en `main`, el proyecto y Quality Gate de SonarQube
-activos y evidencia de la protección de rama. Los resultados locales se pueden usar al
-revisar el PR.
+activos y evidencia de la protección de rama. Agrega a la entrega los enlaces a la
+corrida aprobada en `main` y al proyecto SonarQube. Los resultados locales se pueden
+usar al revisar el PR.
