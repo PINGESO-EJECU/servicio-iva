@@ -24,15 +24,27 @@ catalogs:
     jsdom:
       specifier: 26.1.0
       version: 26.1.0
+    lefthook:
+      specifier: 2.1.10
+      version: 2.1.10
     msw:
       specifier: 2.15.0
       version: 2.15.0
+    openapi-fetch:
+      specifier: 0.15.2
+      version: 0.15.2
     openapi-typescript:
       specifier: 7.13.0
       version: 7.13.0
+    oxlint:
+      specifier: 1.75.0
+      version: 1.75.0
     prettier:
       specifier: 3.9.6
       version: 3.9.6
+    prettier-plugin-tailwindcss:
+      specifier: 0.8.1
+      version: 0.8.1
     react:
       specifier: 19.2.8
       version: 19.2.8
@@ -43,8 +55,8 @@ catalogs:
       specifier: 6.0.3
       version: 6.0.3
     vite:
-      specifier: 8.1.5
-      version: 8.1.5
+      specifier: 8.1.6
+      version: 8.1.6
     vitest:
       specifier: 4.1.10
       version: 4.1.10
@@ -54,20 +66,23 @@ importers:
   .:
     devDependencies:
       lefthook:
-        specifier: 2.1.10
+        specifier: 'catalog:'
         version: 2.1.10
       oxlint:
-        specifier: 1.75.0
+        specifier: 'catalog:'
         version: 1.75.0
       prettier:
         specifier: 'catalog:'
         version: 3.9.6
       prettier-plugin-tailwindcss:
-        specifier: 0.8.1
+        specifier: 'catalog:'
         version: 0.8.1(prettier@3.9.6)
 
   apps/web:
     dependencies:
+      openapi-fetch:
+        specifier: 'catalog:'
+        version: 0.15.2
       react:
         specifier: 'catalog:'
         version: 19.2.8
@@ -86,7 +101,7 @@ importers:
         version: 19.2.7(@types/react@19.2.18)
       '@vitejs/plugin-react':
         specifier: 'catalog:'
-        version: 6.0.4(vite@8.1.5(@types/node@26.6.11))
+        version: 6.0.4(vite@8.1.6(@types/node@26.6.11))
       '@vitest/coverage-v8':
         specifier: 'catalog:'
         version: 4.1.10(vitest@4.1.10)
@@ -104,10 +119,10 @@ importers:
         version: 6.0.3
       vite:
         specifier: 'catalog:'
-        version: 8.1.5(@types/node@26.6.11)
+        version: 8.1.6(@types/node@26.6.11)
       vitest:
         specifier: 'catalog:'
-        version: 4.1.10(@types/node@26.6.11)(@vitest/coverage-v8@4.1.10)(jsdom@26.1.0)(msw@2.15.0(@types/node@26.6.11)(typescript@6.0.3))(vite@8.1.5(@types/node@26.6.11))
+        version: 4.1.10(@types/node@26.6.11)(@vitest/coverage-v8@4.1.10)(jsdom@26.1.0)(msw@2.15.0(@types/node@26.6.11)(typescript@6.0.3))(vite@8.1.6(@types/node@26.6.11))
 
 packages:
 
@@ -983,6 +998,12 @@ packages:
     resolution: {integrity: sha512-XrsrhT5sybtKI6wakr2SPOlGZWWYbUXZ7a0jT8/QOeAPau+1X/bSegNe5YR75oJmEZQbKningirmGOEJCIk61Q==}
     engines: {node: '>=12.20.0'}
 
+  openapi-fetch@0.15.2:
+    resolution: {integrity: sha512-rdYTzUmSsJevmNqg7fwUVGuKc2Gfb9h6ph74EVPkPfIGJaZTfqdIbJahtbJ3qg1LKinln30hqZniLnKpH0RJBg==}
+
+  openapi-typescript-helpers@0.0.15:
+    resolution: {integrity: sha512-opyTPaunsklCBpTK8JGef6mfPhLSnyy5a0IN9vKtx3+4aExf+KxEqYwIy3hqkedXIB97u357uLMJsOnm3GVjsw==}
+
   openapi-typescript@7.13.0:
     resolution: {integrity: sha512-EFP392gcqXS7ntPvbhBzbF8TyBA+baIYEm791Hy5YkjDYKTnk/Tn5OQeKm5BIZvJihpp8Zzr4hzx0Irde1LNGQ==}
     hasBin: true
@@ -1263,8 +1284,8 @@ packages:
   uri-js-replace@1.0.3:
     resolution: {integrity: sha512-MMvVPvWo7I8nHX2Qn3+cji4YPAvEqBKjBoUqt7Z0RpE5hLdDpRLqaNfJtTwf56m40EQt2fJfptnrQdL2LXR99A==}
 
-  vite@8.1.5:
-    resolution: {integrity: sha512-7ULLwsCdYx/nRyrpiEwvqb5TFHrMVZyBt+rg/OAXT7rgj/z+DtTDyKFeLAdDkubDVDKD8jOsndmy7m55XcfUsw==}
+  vite@8.1.6:
+    resolution: {integrity: sha512-aRAHIxx5SW5zc1sMqFwJU/t5qaFfXb5Hj0J7W0VXihu/X99+346tz6080tO1T1xVIJORX/b3zVTXGFqUXh35uw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
@@ -1734,10 +1755,10 @@ snapshots:
 
   '@types/statuses@2.0.6': {}
 
-  '@vitejs/plugin-react@6.0.4(vite@8.1.5(@types/node@26.6.11))':
+  '@vitejs/plugin-react@6.0.4(vite@8.1.6(@types/node@26.6.11))':
     dependencies:
       '@rolldown/pluginutils': 1.1.1
-      vite: 8.1.5(@types/node@26.6.11)
+      vite: 8.1.6(@types/node@26.6.11)
 
   '@vitest/coverage-v8@4.1.10(vitest@4.1.10)':
     dependencies:
@@ -1751,7 +1772,7 @@ snapshots:
       obug: 2.2.1
       std-env: 4.3.0
       tinyrainbow: 3.2.0
-      vitest: 4.1.10(@types/node@26.6.11)(@vitest/coverage-v8@4.1.10)(jsdom@26.1.0)(msw@2.15.0(@types/node@26.6.11)(typescript@6.0.3))(vite@8.1.5(@types/node@26.6.11))
+      vitest: 4.1.10(@types/node@26.6.11)(@vitest/coverage-v8@4.1.10)(jsdom@26.1.0)(msw@2.15.0(@types/node@26.6.11)(typescript@6.0.3))(vite@8.1.6(@types/node@26.6.11))
 
   '@vitest/expect@4.1.10':
     dependencies:
@@ -1762,14 +1783,14 @@ snapshots:
       chai: 6.3.0
       tinyrainbow: 3.2.0
 
-  '@vitest/mocker@4.1.10(msw@2.15.0(@types/node@26.6.11)(typescript@6.0.3))(vite@8.1.5(@types/node@26.6.11))':
+  '@vitest/mocker@4.1.10(msw@2.15.0(@types/node@26.6.11)(typescript@6.0.3))(vite@8.1.6(@types/node@26.6.11))':
     dependencies:
       '@vitest/spy': 4.1.10
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
       msw: 2.15.0(@types/node@26.6.11)(typescript@6.0.3)
-      vite: 8.1.5(@types/node@26.6.11)
+      vite: 8.1.6(@types/node@26.6.11)
 
   '@vitest/pretty-format@4.1.10':
     dependencies:
@@ -2154,6 +2175,12 @@ snapshots:
 
   obug@2.2.1: {}
 
+  openapi-fetch@0.15.2:
+    dependencies:
+      openapi-typescript-helpers: 0.0.15
+
+  openapi-typescript-helpers@0.0.15: {}
+
   openapi-typescript@7.13.0(typescript@6.0.3):
     dependencies:
       '@redocly/openapi-core': 1.34.24(supports-color@10.2.2)
@@ -2364,7 +2391,7 @@ snapshots:
 
   uri-js-replace@1.0.3: {}
 
-  vite@8.1.5(@types/node@26.6.11):
+  vite@8.1.6(@types/node@26.6.11):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -2375,10 +2402,10 @@ snapshots:
       '@types/node': 26.6.11
       fsevents: 2.3.3
 
-  vitest@4.1.10(@types/node@26.6.11)(@vitest/coverage-v8@4.1.10)(jsdom@26.1.0)(msw@2.15.0(@types/node@26.6.11)(typescript@6.0.3))(vite@8.1.5(@types/node@26.6.11)):
+  vitest@4.1.10(@types/node@26.6.11)(@vitest/coverage-v8@4.1.10)(jsdom@26.1.0)(msw@2.15.0(@types/node@26.6.11)(typescript@6.0.3))(vite@8.1.6(@types/node@26.6.11)):
     dependencies:
       '@vitest/expect': 4.1.10
-      '@vitest/mocker': 4.1.10(msw@2.15.0(@types/node@26.6.11)(typescript@6.0.3))(vite@8.1.5(@types/node@26.6.11))
+      '@vitest/mocker': 4.1.10(msw@2.15.0(@types/node@26.6.11)(typescript@6.0.3))(vite@8.1.6(@types/node@26.6.11))
       '@vitest/pretty-format': 4.1.10
       '@vitest/runner': 4.1.10
       '@vitest/snapshot': 4.1.10
@@ -2395,7 +2422,7 @@ snapshots:
       tinyexec: 1.4.0
       tinyglobby: 0.2.17
       tinyrainbow: 3.2.0
-      vite: 8.1.5(@types/node@26.6.11)
+      vite: 8.1.6(@types/node@26.6.11)
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@types/node': 26.6.11

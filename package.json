@@ -9,17 +9,21 @@
     "dev": "pnpm --filter @servicio-iva/web dev",
     "typecheck": "pnpm --filter @servicio-iva/web typecheck",
     "build": "pnpm --filter @servicio-iva/web build",
+    "build:ui": "pnpm --filter @servicio-iva/web build:ui",
     "test": "pnpm --filter @servicio-iva/web test",
     "test:api": "go -C apps/api test ./...",
-    "format:check": "prettier --check apps/web .prettierrc.json package.json pnpm-workspace.yaml README.md",
-    "codegen:openapi": "cd apps/api && go run ./cmd/api -openapi > ../../contracts/openapi.yaml",
-    "codegen:types": "pnpm --filter @servicio-iva/web exec openapi-typescript ../../contracts/openapi.yaml -o src/api/schema.d.ts",
-    "codegen": "pnpm codegen:openapi && pnpm codegen:types"
+    "test:e2e:api": "bash scripts/test-e2e-api.sh",
+    "format:check": "prettier --check . --ignore-path .gitignore --ignore-path .prettierignore",
+    "lint:web": "oxlint --deny-warnings apps/web/src apps/web/scripts apps/web/vite*.config.ts && pnpm --filter @servicio-iva/web lint:reglas",
+    "lint:go": "bash scripts/lint-go.sh",
+    "lint": "pnpm lint:web && pnpm lint:go",
+    "codegen": "bash scripts/codegen.sh",
+    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm build && pnpm build:ui && pnpm test && pnpm test:api"
   },
   "devDependencies": {
-    "lefthook": "2.1.10",
-    "oxlint": "1.75.0",
+    "lefthook": "catalog:",
+    "oxlint": "catalog:",
     "prettier": "catalog:",
-    "prettier-plugin-tailwindcss": "0.8.1"
+    "prettier-plugin-tailwindcss": "catalog:"
   }
 }

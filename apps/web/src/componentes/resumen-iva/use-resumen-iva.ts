@@ -17,7 +17,10 @@ export function useResumenIVA(urlBaseApi: string): EstadoResumenIVA {
     listarPeriodosIVA(urlBaseApi, senal)
       .then(({ periodos }) => {
         if (!senal.aborted) {
-          guardarResultado({ urlBaseApi, estado: { tipo: "listo", periodos } })
+          guardarResultado({
+            urlBaseApi,
+            estado: { tipo: "listo", periodos: periodos ?? [] },
+          })
         }
       })
       .catch(() => {

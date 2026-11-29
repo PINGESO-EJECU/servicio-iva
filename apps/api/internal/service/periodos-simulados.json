@@ -1,0 +1,25 @@
+{
+  "periodos": [
+    {
+      "periodo": "2026-09",
+      "neto": 8403361,
+      "iva": 1596639,
+      "total": 10000000,
+      "ivaAcumulado": 1596639
+    },
+    {
+      "periodo": "2026-10",
+      "neto": 10504202,
+      "iva": 1995798,
+      "total": 12500000,
+      "ivaAcumulado": 3592437
+    },
+    {
+      "periodo": "2026-11",
+      "neto": 7352941,
+      "iva": 1397059,
+      "total": 8750000,
+      "ivaAcumulado": 4989496
+    }
+  ]
+}

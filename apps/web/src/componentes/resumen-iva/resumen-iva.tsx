@@ -1,11 +1,19 @@
 import { useId } from "react"
-import type { PeriodoIVA } from "./resumen-iva.api"
-import { useResumenIVA } from "./use-resumen-iva"
-import "./resumen-iva.css"
+import type { PeriodoIVA } from "./resumen-iva.api.js"
+import { useResumenIVA } from "./use-resumen-iva.js"
+import { useExportacionIVA } from "./use-exportacion-iva.js"
 
-interface PropiedadesResumenIVA {
+export interface PropiedadesResumenIVA {
   urlBaseApi: string
   datosSimulados?: boolean
+  etiquetaSimulacion?: string
+}
+
+const mensajesExportacion = {
+  inactiva: "",
+  descargando: "Preparando el archivo Excel…",
+  iniciada: "Descarga iniciada.",
+  error: "No se pudo descargar el archivo Excel. Intenta nuevamente.",
 }
 
 const formatoPesos = new Intl.NumberFormat("es-CL", {
@@ -68,23 +76,41 @@ function TablaPeriodosIVA({ periodos }: { periodos: PeriodoIVA[] }) {
 export function ResumenIVA({
   urlBaseApi,
   datosSimulados = false,
+  etiquetaSimulacion = "Datos simulados",
 }: PropiedadesResumenIVA) {
   const estado = useResumenIVA(urlBaseApi)
+  const exportacion = useExportacionIVA(urlBaseApi)
   const idTitulo = useId()
   const idExportacion = useId()
+  const mensaje = mensajesExportacion[exportacion.estado]
 
   return (
     <section className="resumen-iva" aria-labelledby={idTitulo}>
       <header className="resumen-iva__cabecera">
         <div>
-          {datosSimulados && <p className="resumen-iva__simulacion">Datos simulados</p>}
+          {datosSimulados && (
+            <p className="resumen-iva__simulacion">{etiquetaSimulacion}</p>
+          )}
           <h1 id={idTitulo}>Resumen de IVA</h1>
         </div>
         <div className="resumen-iva__exportacion">
-          <button type="button" disabled aria-describedby={idExportacion}>
+          <button
+            type="button"
+            disabled={exportacion.estado === "descargando"}
+            aria-busy={exportacion.estado === "descargando"}
+            aria-describedby={mensaje ? idExportacion : undefined}
+            onClick={() => void exportacion.descargar()}
+          >
             Exportar a Excel
           </button>
-          <p id={idExportacion}>Exportación pendiente</p>
+          {mensaje && (
+            <p
+              id={idExportacion}
+              role={exportacion.estado === "error" ? "alert" : "status"}
+            >
+              {mensaje}
+            </p>
+          )}
         </div>
       </header>
 

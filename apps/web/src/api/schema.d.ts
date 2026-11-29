@@ -24,6 +24,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  "/api/periodos-iva/exportaciones": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Descarga los períodos de IVA en Excel
+     * @description Exporta Mes (AAAA-MM), Ventas netas, IVA débito y Total. Los importes son enteros en pesos chilenos.
+     */
+    get: operations["exportar-periodos-iva"]
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   "/healthz": {
     parameters: {
       query?: never
@@ -33,6 +53,23 @@ export interface paths {
     }
     /** El proceso está vivo */
     get: operations["salud-vivo"]
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/readyz": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** PostgreSQL acepta conexiones */
+    get: operations["salud-listo"]
     put?: never
     post?: never
     delete?: never
@@ -194,6 +231,58 @@ export interface operations {
       }
     }
   }
+  "exportar-periodos-iva": {
+    parameters: {
+      query?: {
+        /**
+         * @description Primer mes a incluir (AAAA-MM)
+         * @example 2026-01
+         */
+        desde?: string
+        /**
+         * @description Último mes a incluir (AAAA-MM)
+         * @example 2026-12
+         */
+        hasta?: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Libro Excel XLSX con los períodos seleccionados */
+      200: {
+        headers: {
+          "Cache-Control"?: string
+          "Content-Disposition"?: string
+          "Content-Type"?: string
+          [name: string]: unknown
+        }
+        content: {
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown
+        }
+      }
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+    }
+  }
   "salud-vivo": {
     parameters: {
       query?: never
@@ -214,6 +303,44 @@ export interface operations {
       }
       /** @description Error */
       default: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+    }
+  }
+  "salud-listo": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["SaludOutputBody"]
+        }
+      }
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+      /** @description Service Unavailable */
+      503: {
         headers: {
           [name: string]: unknown
         }

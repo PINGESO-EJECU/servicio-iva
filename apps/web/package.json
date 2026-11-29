@@ -6,10 +6,14 @@
     "dev": "vite",
     "typecheck": "tsc",
     "build": "vite build",
+    "build:docker": "vite build --mode docker",
+    "build:ui": "vite build --config vite.paquete.config.ts && tsc -p tsconfig.paquete.json && node scripts/preparar-distribucion.mjs",
+    "lint:reglas": "node scripts/reglas.mjs",
     "preview": "vite preview",
     "test": "vitest run --coverage"
   },
   "dependencies": {
+    "openapi-fetch": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"
   },
