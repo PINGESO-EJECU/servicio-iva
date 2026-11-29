@@ -10,7 +10,7 @@ COPY apps/web/ apps/web/
 COPY apps/api/internal/service/periodos-simulados.json apps/api/internal/service/periodos-simulados.json
 RUN pnpm --filter @servicio-iva/web build:docker
 
-FROM --platform=$BUILDPLATFORM golang:1.26.5-alpine3.23@sha256:622e56dbc11a8cfe87cafa2331e9a201877271cbff918af53d3be315f3da88cc AS servidor
+FROM --platform=$BUILDPLATFORM golang:1.26.11-alpine3.23@sha256:23f198931d4bd83b4f5a613bd75656257ae8bf832dcbc2db80e1050b5219ca2a AS servidor
 WORKDIR /src
 COPY apps/api/go.mod apps/api/go.sum ./
 COPY apps/api/cmd/spa-server/ cmd/spa-server/
