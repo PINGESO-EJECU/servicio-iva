@@ -2,7 +2,7 @@
 
 ## Comprobación local
 
-Usa Go 1.26.5, Node 22.22.0, pnpm 10.13.1 y Docker Compose. Los comandos parten de la
+Usa Go 1.26.11, Node 22.22.0, pnpm 10.13.1 y Docker Compose. Los comandos parten de la
 raíz del repositorio.
 
 ```sh
@@ -26,35 +26,31 @@ con celdas numéricas desde Go. El E2E abre la descarga y revisa tipo de celda, 
 encabezados, meses e importes. `pnpm codegen` reutiliza ese generador para la planilla de
 MSW. `seguridad` y `imagen` revisan la dependencia y los artefactos que la incluyen.
 
-## Bloqueos de seguridad detectados localmente
+## Hallazgos de seguridad y cómo se resolvieron
 
-- `pnpm audit --audit-level high` y Trivy del repositorio bloquean por un hallazgo
-  HIGH en Vite 8.1.5 con corrección en 8.1.6. [Aviso GHSA-587h-7wmj-h5pm](https://github.com/advisories/GHSA-587h-7wmj-h5pm).
-- `govulncheck` v1.9.0 indicó 18 vulnerabilidades alcanzables de la biblioteca estándar
-  de Go 1.26.5. El informe incluye la lectura interna del XML de la planilla por Excelize.
-  La API genera el libro a partir de los períodos del servicio. [Aviso GO-2026-6088](https://pkg.go.dev/vuln/GO-2026-6088).
-- Trivy v0.76.1 encontró 12 HIGH en cada imagen de API y web escaneada. En cada
-  imagen `migrate` encontró 25 HIGH y 2 CRITICAL en el binario de Goose v3.24.1,
-  que incluye Go 1.26.5 y dependencias del módulo de Goose. Los hallazgos de imagen
-  tienen corrección disponible.
+Con las versiones originales del DAS, el pipeline fallaba en `seguridad` e `imagen`.
 
-Gitleaks, Hadolint y Dockle pasaron con los umbrales configurados. El grupo debe mantener
-las versiones fijadas por el DAS y presentar los resultados de `govulncheck`,
-`pnpm audit` y Trivy al jefe de proyecto para definir el procedimiento de cada control.
-Si se aprueba una excepción de Trivy, el DAS pide registrar el CVE, el motivo y la
-fecha de revisión en `.trivyignore.yaml`.
+| Hallazgo                                                                                                                          | Solución                                                                                                                                    | Resultado                      |
+| --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| `govulncheck`: 18 vulnerabilidades alcanzables de la biblioteca estándar de Go 1.26.5                                             | Go 1.26.5 → 1.26.11, autorizado por el ayudante para todos los grupos                                                                       | 0 vulnerabilidades alcanzables |
+| `pnpm audit` y Trivy: Vite 8.1.5, [GHSA-587h-7wmj-h5pm](https://github.com/advisories/GHSA-587h-7wmj-h5pm)                        | Vite 8.1.5 → 8.1.6, autorizado por el ayudante                                                                                              | Sin hallazgos HIGH             |
+| Trivy: hallazgos HIGH en las imágenes `api` y `web`                                                                               | Se corrigen con Go 1.26.11                                                                                                                  | 0 en ambas imágenes            |
+| Trivy: 15 hallazgos (13 HIGH, 2 CRITICAL) en el binario de Goose v3.24.1, por `pgx` v5.7.1, `x/crypto` v0.31.0 y `x/text` v0.21.0 | Goose v3.24.1 se compila en un módulo temporal con `pgx` v5.10.0, `x/crypto` v0.58.0 y `x/text` v0.43.0 (ver `apps/api/Dockerfile.migrate`) | 0 en la imagen `migrate`       |
+
+El cambio en Goose se aparta del método de instalación del DAS (`go install` con su propio
+`go.mod`). Se hizo así porque el DAS indica actualizar la dependencia cuando el hallazgo
+tiene corrección disponible, en vez de registrar una excepción en `.trivyignore.yaml`.
+Gitleaks, Hadolint y Dockle pasan con los umbrales configurados.
 
 ## Configuración administrada
 
-1. Solicita un proyecto SonarQube para `servicio-iva` y una URL accesible desde los
-   runners de GitHub. El administrador carga la URL y el token de análisis como los
-   secretos `SONAR_HOST_URL` y `SONAR_TOKEN`. Configura New Code y el Quality Gate del
-   DAS con cobertura de al menos 60 %, duplicación bajo 3 %, cero bugs y vulnerabilidades
-   nuevas y 100 % de puntos sensibles de seguridad revisados. Confirma que la instancia
-   admite el análisis de PR que pide el curso.
-2. Protege `main` con los checks `calidad`, `seguridad` e `imagen`, y exige un PR con una
-   aprobación. Los PR desde forks carecen de acceso a secretos del repositorio. La
-   validación de SonarQube informa esa falta de configuración y bloquea la corrida.
+1. SonarQube está en SonarQube Cloud (plan Free), con la organización `sebastianeytor`
+   y el proyecto `Sebastianeytor_servicio-iva`. Los secretos `SONAR_HOST_URL`
+   (`https://sonarcloud.io`) y `SONAR_TOKEN` están cargados en GitHub. El plan Free usa el
+   Quality Gate "Sonar way", que no se puede personalizar y es más exigente que el DAS en
+   cobertura de código nuevo.
+2. `main` está protegida: exige un PR con una aprobación y los checks `calidad`,
+   `seguridad` e `imagen`, sin excepciones para administradores.
 3. Confirma el propietario de GitHub Packages y los accesos de los equipos consumidores.
    El manifiesto usa `@sebastianeytor/servicio-iva-ui`, derivado del remoto actual.
    Si el proyecto se transfiere a una organización, actualiza scope y `repository` del
