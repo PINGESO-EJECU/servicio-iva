@@ -15,6 +15,7 @@ WORKDIR /src
 COPY apps/api/go.mod apps/api/go.sum ./
 COPY apps/api/cmd/spa-server/ cmd/spa-server/
 COPY apps/api/internal/servidorhttp/ internal/servidorhttp/
+COPY apps/api/internal/registro/ internal/registro/
 ARG TARGETOS TARGETARCH VERSION=dev
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
