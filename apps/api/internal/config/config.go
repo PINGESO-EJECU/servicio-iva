@@ -2,6 +2,7 @@ package config
 
 import (
 	"fmt"
+	"net/url"
 	"os"
 	"strings"
 	"time"
@@ -13,6 +14,11 @@ type Config struct {
 	Entorno      string         // dev, test o prod
 	Zona         *time.Location // zona horaria para armar los períodos del IVA
 	BaseDatosURL string
+
+	// Identidad (Grupo 6)
+	AuthJWKSURL   string // AUTH_JWKS_URL, p. ej. http://backend:8080/.well-known/jwks.json
+	AuthEmisor    string // AUTH_ISSUER, por defecto base-tecnica-grupo6
+	AuthAudiencia string // AUTH_AUDIENCE, opcional: si se define, el token debe incluirla en aud
 }
 
 // Cargar lee la configuración desde variables de entorno.
@@ -32,6 +38,7 @@ func Cargar() (Config, error) {
 	entorno := leer("API_ENV")
 	tz := leer("TZ")
 	baseDatosURL := leer("DATABASE_URL")
+	jwksURL := leer("AUTH_JWKS_URL")
 
 	if len(faltan) > 0 {
 		return Config{}, fmt.Errorf("faltan variables de entorno: %s", strings.Join(faltan, ", "))
@@ -46,5 +53,18 @@ func Cargar() (Config, error) {
 		return Config{}, fmt.Errorf("TZ inválida %q: %w", tz, err)
 	}
 
-	return Config{Puerto: puerto, Entorno: entorno, Zona: zona, BaseDatosURL: baseDatosURL}, nil
+	destino, err := url.Parse(jwksURL)
+	if err != nil || destino.Host == "" || (destino.Scheme != "http" && destino.Scheme != "https") || destino.User != nil {
+		return Config{}, fmt.Errorf("AUTH_JWKS_URL debe ser la URL HTTP del JWKS de Identidad, sin credenciales")
+	}
+
+	emisor := strings.TrimSpace(os.Getenv("AUTH_ISSUER"))
+	if emisor == "" {
+		emisor = "base-tecnica-grupo6"
+	}
+
+	return Config{
+		Puerto: puerto, Entorno: entorno, Zona: zona, BaseDatosURL: baseDatosURL,
+		AuthJWKSURL: jwksURL, AuthEmisor: emisor, AuthAudiencia: strings.TrimSpace(os.Getenv("AUTH_AUDIENCE")),
+	}, nil
 }

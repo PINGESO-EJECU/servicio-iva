@@ -2,10 +2,13 @@ package api
 
 import (
 	"context"
+	"errors"
+	"log/slog"
 	"net/http"
 
 	"github.com/danielgtaylor/huma/v2"
 
+	"servicio-iva/internal/auth"
 	"servicio-iva/internal/service"
 )
 
@@ -22,17 +25,22 @@ type ListarPeriodosOutput struct {
 	}
 }
 
-// RegistrarPeriodos agrega los endpoints de períodos de IVA.
-func RegistrarPeriodos(a huma.API) {
+var erroresSesion = []int{http.StatusUnauthorized, http.StatusForbidden, http.StatusServiceUnavailable}
+
+func registrarPeriodos(a huma.API, d Dependencias) {
 	huma.Register(a, huma.Operation{
 		OperationID: "listar-periodos-iva",
 		Method:      http.MethodGet,
 		Path:        "/api/periodos-iva",
 		Summary:     "Lista el IVA por mes",
-		Description: "Para cada mes devuelve ventas netas, IVA débito, total e IVA acumulado del año. Por ahora responde datos simulados.",
+		Description: "Para cada mes con ventas vigentes devuelve ventas netas, IVA débito, total e IVA acumulado del año. " +
+			"Lee PostgreSQL. Requiere el permiso `" + auth.PermisoConsultar + "`.",
 		Tags:        []string{"IVA"},
-	}, func(_ context.Context, input *ListarPeriodosInput) (*ListarPeriodosOutput, error) {
-		periodos, err := seleccionarPeriodos(input)
+		Security:    requiereSesion,
+		Middlewares: protegido(a, d.Verificador, auth.PermisoConsultar),
+		Errors:      append([]int{http.StatusUnprocessableEntity, http.StatusInternalServerError}, erroresSesion...),
+	}, func(ctx context.Context, input *ListarPeriodosInput) (*ListarPeriodosOutput, error) {
+		periodos, err := seleccionarPeriodos(ctx, d.Servicio, input)
 		if err != nil {
 			return nil, err
 		}
@@ -40,13 +48,16 @@ func RegistrarPeriodos(a huma.API) {
 		out.Body.Periodos = periodos
 		return out, nil
 	})
-	registrarExportacion(a)
 }
 
-func seleccionarPeriodos(input *ListarPeriodosInput) ([]service.PeriodoIVA, error) {
-	periodos, err := service.ListarPeriodos(input.Desde, input.Hasta)
-	if err != nil {
+func seleccionarPeriodos(ctx context.Context, s *service.Servicio, input *ListarPeriodosInput) ([]service.PeriodoIVA, error) {
+	periodos, err := s.ListarPeriodos(ctx, input.Desde, input.Hasta)
+	if errors.Is(err, service.ErrRangoInvertido) {
 		return nil, huma.Error422UnprocessableEntity(err.Error())
+	}
+	if err != nil {
+		slog.ErrorContext(ctx, "error consultando períodos de IVA", "error", err)
+		return nil, huma.Error500InternalServerError("No se pudieron consultar los períodos de IVA")
 	}
 	return periodos, nil
 }

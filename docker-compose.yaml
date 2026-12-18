@@ -34,6 +34,12 @@ services:
       API_ENV: ${API_ENV:-dev}
       TZ: ${TZ:-America/Santiago}
       DATABASE_URL: ${DATABASE_URL:?Completa DATABASE_URL en .env}
+      AUTH_JWKS_URL: ${AUTH_JWKS_URL:?Completa AUTH_JWKS_URL en .env}
+      AUTH_ISSUER: ${AUTH_ISSUER:-base-tecnica-grupo6}
+      AUTH_AUDIENCE: ${AUTH_AUDIENCE:-}
+    extra_hosts:
+      # Permite usar el JWKS de prueba (go run ./cmd/token-dev) que corre en el PC.
+      - "host.docker.internal:host-gateway"
     ports:
       - "127.0.0.1:5171:8080"
     depends_on:

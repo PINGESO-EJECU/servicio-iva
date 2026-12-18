@@ -7,6 +7,7 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 
+	"servicio-iva/internal/auth"
 	"servicio-iva/internal/service"
 )
 
@@ -19,15 +20,18 @@ type ExportarPeriodosOutput struct {
 	Body        []byte
 }
 
-func registrarExportacion(a huma.API) {
+func registrarExportacion(a huma.API, d Dependencias) {
 	huma.Register(a, huma.Operation{
 		OperationID: "exportar-periodos-iva",
 		Method:      http.MethodGet,
 		Path:        "/api/periodos-iva/exportaciones",
 		Summary:     "Descarga los períodos de IVA en Excel",
-		Description: "Exporta Mes (AAAA-MM), Ventas netas, IVA débito y Total. Los importes son enteros en pesos chilenos.",
+		Description: "Exporta Mes (AAAA-MM), Ventas netas, IVA débito y Total. Los importes son enteros en pesos chilenos. " +
+			"Requiere el permiso `" + auth.PermisoExportar + "`.",
 		Tags:        []string{"IVA"},
-		Errors:      []int{http.StatusUnprocessableEntity, http.StatusInternalServerError},
+		Security:    requiereSesion,
+		Middlewares: protegido(a, d.Verificador, auth.PermisoExportar),
+		Errors:      append([]int{http.StatusUnprocessableEntity, http.StatusInternalServerError}, erroresSesion...),
 		Responses: map[string]*huma.Response{
 			"200": {
 				Description: "Libro Excel XLSX con los períodos seleccionados",
@@ -37,7 +41,7 @@ func registrarExportacion(a huma.API) {
 			},
 		},
 	}, func(ctx context.Context, input *ListarPeriodosInput) (*ExportarPeriodosOutput, error) {
-		periodos, err := seleccionarPeriodos(input)
+		periodos, err := seleccionarPeriodos(ctx, d.Servicio, input)
 		if err != nil {
 			return nil, err
 		}

@@ -34,3 +34,4 @@
 - Formato de desde inválido devuelve 422.
 - Mes de hasta inválido devuelve 422.
 - Rango invertido devuelve 422.
+- Un operador sin iva:exportar recibe 403.

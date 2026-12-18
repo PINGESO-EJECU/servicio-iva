@@ -40,6 +40,8 @@ mkdir "$GOCOVERDIR"
 go -C apps/api build -cover -covermode=atomic -coverpkg=./... -o "$BINARIO_IVA_E2E" ./cmd/api
 go -C apps/api build -cover -covermode=atomic -coverpkg=./... -o "$BINARIO_WEB_E2E" ./cmd/spa-server
 go -C apps/api test -tags=e2e -count=1 -v ./e2e
+# Suma la cobertura de las pruebas unitarias (auth, matriz de acceso, cálculo del IVA) al mismo informe.
+go -C apps/api test -count=1 -cover -covermode=atomic -coverpkg=./... ./internal/... -args -test.gocoverdir="$GOCOVERDIR"
 compgen -G "$GOCOVERDIR/covcounters.*" >/dev/null
 go tool covdata textfmt -i "$GOCOVERDIR" -o "$temporal/cobertura.out"
 go -C apps/api tool cover -func="$temporal/cobertura.out" | tail -n 1

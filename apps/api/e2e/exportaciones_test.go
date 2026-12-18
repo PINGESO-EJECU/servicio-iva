@@ -19,8 +19,13 @@ import (
 const rutaExcel = rutaIVA + "/exportaciones"
 
 func TestExportacionIVA(t *testing.T) {
-	api := arrancarAPI(t, "UTC", "test", variable(t, "TEST_DATABASE_URL"))
+	baseDatos := variable(t, "TEST_DATABASE_URL")
+	prepararBase(t, baseDatos)
+	ident := prepararIdentidad(t)
+	api := arrancarAPI(t, "UTC", "test", baseDatos, ident.URL)
 	consultar(t, api+"/readyz", http.StatusOK)
+	sembrarPeriodos(t, api, ident)
+	token := ident.token("auditor")
 	esperado, err := os.ReadFile("testdata/exportaciones.golden.md")
 	if err != nil {
 		t.Fatal(err)
@@ -35,7 +40,7 @@ func TestExportacionIVA(t *testing.T) {
 		{"Rango de un mes", "?desde=2026-10&hasta=2026-10"},
 		{"Rango sin coincidencias", "?desde=2026-01&hasta=2026-02"},
 	} {
-		filas := descargarPlanilla(t, api+rutaExcel+caso.consulta)
+		filas := descargarPlanilla(t, api+rutaExcel+caso.consulta, token)
 		fmt.Fprintf(&reporte, "\n## %s (200)\n\n- Encabezados: %s.\n", caso.etiqueta, strings.Join(filas[0], ", "))
 		if len(filas) == 1 {
 			fmt.Fprintln(&reporte, "- Sin períodos.")
@@ -55,18 +60,22 @@ func TestExportacionIVA(t *testing.T) {
 		{"Mes de hasta inválido", "?hasta=2026-13", "query.hasta"},
 		{"Rango invertido", "?desde=2026-11&hasta=2026-09", "desde no puede ser posterior a hasta"},
 	} {
-		problema(t, api+rutaExcel+caso.consulta, http.StatusUnprocessableEntity, caso.detalle)
+		problemaCon(t, api+rutaExcel+caso.consulta, token, http.StatusUnprocessableEntity, caso.detalle)
 		fmt.Fprintf(&reporte, "- %s devuelve 422.\n", caso.etiqueta)
 	}
+
+	// El operador consulta, pero no exporta: la planilla exige iva:exportar.
+	problemaCon(t, api+rutaExcel, ident.token("operador"), http.StatusForbidden, "iva:exportar")
+	fmt.Fprintln(&reporte, "- Un operador sin iva:exportar recibe 403.")
 
 	if reporte.String() != string(esperado) {
 		t.Fatalf("la exportación difiere del golden\n%s", reporte.String())
 	}
 }
 
-func descargarPlanilla(t *testing.T, url string) [][]string {
+func descargarPlanilla(t *testing.T, url, token string) [][]string {
 	t.Helper()
-	cuerpo, cabeceras := consultar(t, url, http.StatusOK)
+	cuerpo, cabeceras := consultarCon(t, url, token, http.StatusOK)
 	if tipo := cabeceras.Get("Content-Type"); tipo != "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" {
 		t.Fatalf("tipo de planilla inesperado: %q", tipo)
 	}

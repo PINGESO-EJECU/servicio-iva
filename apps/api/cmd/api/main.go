@@ -5,22 +5,19 @@ import (
 	"errors"
 	"flag"
 	"log"
-	"net/http"
 	"os"
 
-	"github.com/danielgtaylor/huma/v2"
-	"github.com/danielgtaylor/huma/v2/adapters/humago"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"servicio-iva/internal/api"
+	"servicio-iva/internal/auth"
 	"servicio-iva/internal/config"
 	"servicio-iva/internal/service"
 	"servicio-iva/internal/servidorhttp"
+	"servicio-iva/internal/store"
 
 	_ "time/tzdata"
 )
-
-const versionContrato = "0.1.0"
 
 var version = "dev"
 
@@ -42,7 +39,7 @@ func main() {
 
 func ejecutar(exportarOpenAPI, exportarDemo bool) error {
 	if exportarOpenAPI {
-		_, contrato := configurarAPI("dev", nil)
+		_, contrato := api.Nueva(api.Dependencias{Entorno: "dev"})
 		datos, err := contrato.OpenAPI().YAML()
 		if err != nil {
 			return err
@@ -51,11 +48,7 @@ func ejecutar(exportarOpenAPI, exportarDemo bool) error {
 		return err
 	}
 	if exportarDemo {
-		periodos, err := service.ListarPeriodos("", "")
-		if err != nil {
-			return err
-		}
-		datos, err := service.GenerarExcel(periodos)
+		datos, err := service.GenerarExcel(service.PeriodosSimulados())
 		if err != nil {
 			return err
 		}
@@ -73,22 +66,11 @@ func ejecutar(exportarOpenAPI, exportarDemo bool) error {
 	}
 	defer baseDatos.Close()
 
-	mux, _ := configurarAPI(cfg.Entorno, baseDatos.Ping)
+	mux, _ := api.Nueva(api.Dependencias{
+		Entorno:            cfg.Entorno,
+		Servicio:           service.Nuevo(store.Nuevo(baseDatos)),
+		Verificador:        auth.NuevoVerificador(cfg.AuthJWKSURL, cfg.AuthEmisor, cfg.AuthAudiencia),
+		ComprobarBaseDatos: baseDatos.Ping,
+	})
 	return servidorhttp.Servir(cfg.Puerto, "servicio-iva", version, mux)
-}
-
-func configurarAPI(entorno string, comprobarBaseDatos func(context.Context) error) (*http.ServeMux, huma.API) {
-	mux := http.NewServeMux()
-	configuracion := huma.DefaultConfig("Servicio IVA", versionContrato)
-	if entorno == "prod" {
-		configuracion.OpenAPIPath = ""
-		configuracion.DocsPath = ""
-	} else {
-		configuracion.OpenAPIPath = "/api/openapi"
-		configuracion.DocsPath = "/api/docs"
-	}
-	contrato := humago.New(mux, configuracion)
-	api.RegistrarSalud(contrato, comprobarBaseDatos)
-	api.RegistrarPeriodos(contrato)
-	return mux, contrato
 }
