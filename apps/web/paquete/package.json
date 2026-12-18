@@ -1,7 +1,7 @@
 {
-  "name": "@sebastianeytor/servicio-iva-ui",
-  "version": "0.2.0",
-  "versionContrato": "0.2.0",
+  "name": "@pingeso-ejecu/servicio-iva-ui",
+  "version": "0.3.0",
+  "versionContrato": "0.3.0",
   "description": "Microcomponente React para consultar y exportar períodos de IVA",
   "type": "module",
   "types": "./dist/tipos/componentes/index.d.ts",
@@ -27,7 +27,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Sebastianeytor/servicio-iva.git",
+    "url": "git+https://github.com/PINGESO-EJECU/servicio-iva.git",
     "directory": "apps/web/paquete"
   },
   "publishConfig": {

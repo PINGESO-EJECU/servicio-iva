@@ -64,6 +64,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  "/api/ventas-iva/sincronizacion": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Trae las ventas confirmadas de Registro de venta
+     * @description Recorre `GET /api/ventas` de Registro de venta (Grupo 9) reenviando la sesión del usuario, que también necesita `ventas:consultar`, y guarda para el IVA las ventas confirmadas que falten, con auditoría. Repetirla no duplica ventas. Requiere `iva:operar`.
+     */
+    post: operations["sincronizar-ventas-iva"]
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   "/api/ventas-iva/{ventaId}": {
     parameters: {
       query?: never
@@ -265,6 +285,34 @@ export interface components {
        * @description id de la venta en Registro de venta
        */
       ventaId: string
+    }
+    ResultadoSincronizacion: {
+      /**
+       * Format: uri
+       * @description A URL to the JSON Schema for this object.
+       * @example https://example.com/schemas/ResultadoSincronizacion.json
+       */
+      readonly $schema?: string
+      /**
+       * Format: int64
+       * @description ventas leídas desde Registro de venta
+       */
+      leidas: number
+      /**
+       * Format: int64
+       * @description ventas confirmadas que se agregaron al IVA
+       */
+      nuevas: number
+      /**
+       * Format: int64
+       * @description ventas que no suman IVA (no confirmadas, sin monto o con fecha futura)
+       */
+      omitidas: number
+      /**
+       * Format: int64
+       * @description ventas confirmadas que ya estaban registradas
+       */
+      yaRegistradas: number
     }
     SaludOutputBody: {
       /**
@@ -553,6 +601,71 @@ export interface operations {
       }
       /** @description Internal Server Error */
       500: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+    }
+  }
+  "sincronizar-ventas-iva": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["ResultadoSincronizacion"]
+        }
+      }
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+      /** @description Bad Gateway */
+      502: {
         headers: {
           [name: string]: unknown
         }

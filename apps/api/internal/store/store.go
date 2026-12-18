@@ -182,10 +182,48 @@ func auditar(ctx context.Context, tx pgx.Tx, actor service.Actor, accion, ventaI
 	}
 	_, err = tx.Exec(ctx, `
 		INSERT INTO auditoria (usuario_id, accion, venta_id, request_id, detalle)
-		VALUES ($1, $2, $3::uuid, NULLIF($4, ''), $5::jsonb)`,
+		VALUES ($1, $2, NULLIF($3, '')::uuid, NULLIF($4, ''), $5::jsonb)`,
 		actor.UsuarioID, accion, ventaID, actor.RequestID, string(datos))
 	if err != nil {
 		return fmt.Errorf("registrar auditoría: %w", err)
 	}
 	return nil
+}
+
+// GuardarSincronizadas agrega en una transacción las ventas que todavía no existan, con una fila
+// de auditoría por cada venta nueva y una con el resumen de la sincronización.
+func (s *Store) GuardarSincronizadas(ctx context.Context, actor service.Actor, ventas []service.Venta) (int, error) {
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return 0, fmt.Errorf("iniciar transacción: %w", err)
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+
+	nuevas := 0
+	for _, v := range ventas {
+		insertada, err := tx.Exec(ctx, `
+			INSERT INTO ventas_iva (venta_id, fecha, periodo, total, neto, iva, registrada_por)
+			VALUES ($1::uuid, $2, $3, $4, $5, $6, $7)
+			ON CONFLICT (venta_id) DO NOTHING`,
+			v.VentaID, v.Fecha, v.Periodo, v.Total, v.Neto, v.IVA, actor.UsuarioID)
+		if err != nil {
+			return 0, fmt.Errorf("guardar venta sincronizada: %w", err)
+		}
+		if insertada.RowsAffected() == 0 {
+			continue
+		}
+		nuevas++
+		if err := auditar(ctx, tx, actor, "venta.sincronizada", v.VentaID,
+			map[string]any{"periodo": v.Periodo, "total": v.Total, "iva": v.IVA, "origen": "registro-ventas"}); err != nil {
+			return 0, err
+		}
+	}
+	if err := auditar(ctx, tx, actor, "ventas.sincronizacion", "",
+		map[string]any{"confirmadas": len(ventas), "nuevas": nuevas}); err != nil {
+		return 0, err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return 0, fmt.Errorf("confirmar transacción: %w", err)
+	}
+	return nuevas, nil
 }

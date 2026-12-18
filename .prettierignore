@@ -2,3 +2,4 @@ apps/web/public/mockServiceWorker.js
 apps/web/src/api/schema.d.ts
 contracts/openapi.yaml
 pnpm-lock.yaml
+contracts/externos/*.yaml

@@ -12,7 +12,7 @@ import (
 )
 
 // VersionContrato es la versión del OpenAPI publicado en contracts/openapi.yaml.
-const VersionContrato = "0.2.0"
+const VersionContrato = "0.3.0"
 
 type actorAuditoria = service.Actor
 
@@ -43,5 +43,6 @@ func Nueva(d Dependencias) (*http.ServeMux, huma.API) {
 	registrarPeriodos(contrato, d)
 	registrarExportacion(contrato, d)
 	registrarVentas(contrato, d)
+	registrarSincronizacion(contrato, d)
 	return mux, contrato
 }

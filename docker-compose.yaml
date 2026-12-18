@@ -37,6 +37,7 @@ services:
       AUTH_JWKS_URL: ${AUTH_JWKS_URL:?Completa AUTH_JWKS_URL en .env}
       AUTH_ISSUER: ${AUTH_ISSUER:-base-tecnica-grupo6}
       AUTH_AUDIENCE: ${AUTH_AUDIENCE:-}
+      VENTAS_URL: ${VENTAS_URL:-}
     extra_hosts:
       # Permite usar el JWKS de prueba (go run ./cmd/token-dev) que corre en el PC.
       - "host.docker.internal:host-gateway"

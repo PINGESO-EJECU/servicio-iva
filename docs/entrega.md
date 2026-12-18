@@ -53,7 +53,7 @@ Gitleaks, Hadolint y Dockle pasan con los umbrales configurados.
 2. `main` está protegida: exige un PR con una aprobación y los checks `calidad`,
    `seguridad` e `imagen`, sin excepciones para administradores.
 3. Confirma el propietario de GitHub Packages y los accesos de los equipos consumidores.
-   El manifiesto usa `@sebastianeytor/servicio-iva-ui`, derivado del remoto actual.
+   El manifiesto usa `@pingeso-ejecu/servicio-iva-ui`, derivado del remoto actual.
    Si el proyecto se transfiere a una organización, actualiza scope y `repository` del
    manifiesto. Habilita escritura de paquetes para el workflow y dale acceso a los
    paquetes existentes si ya están asociados a otro repositorio. Para un repositorio

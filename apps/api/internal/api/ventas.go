@@ -104,6 +104,33 @@ func registrarVentas(a huma.API, d Dependencias) {
 	})
 }
 
+// SincronizacionOutput resume la sincronización con Registro de venta.
+type SincronizacionOutput struct {
+	Body service.ResultadoSincronizacion
+}
+
+func registrarSincronizacion(a huma.API, d Dependencias) {
+	huma.Register(a, huma.Operation{
+		OperationID: "sincronizar-ventas-iva",
+		Method:      http.MethodPost,
+		Path:        "/api/ventas-iva/sincronizacion",
+		Summary:     "Trae las ventas confirmadas de Registro de venta",
+		Description: "Recorre `GET /api/ventas` de Registro de venta (Grupo 9) reenviando la sesión del usuario, que también " +
+			"necesita `ventas:consultar`, y guarda para el IVA las ventas confirmadas que falten, con auditoría. Repetirla no " +
+			"duplica ventas. Requiere `" + auth.PermisoOperar + "`.",
+		Tags:        []string{"Ventas"},
+		Security:    requiereSesion,
+		Middlewares: protegido(a, d.Verificador, auth.PermisoOperar),
+		Errors:      append([]int{http.StatusBadGateway, http.StatusInternalServerError}, erroresSesion...),
+	}, func(ctx context.Context, _ *struct{}) (*SincronizacionOutput, error) {
+		resultado, err := d.Servicio.Sincronizar(ctx, actorDe(ctx), tokenDe(ctx))
+		if err != nil {
+			return nil, traducirError(ctx, err)
+		}
+		return &SincronizacionOutput{Body: resultado}, nil
+	})
+}
+
 // traducirError convierte los errores del servicio en problemas RFC 9457.
 func traducirError(ctx context.Context, err error) error {
 	switch {
@@ -113,8 +140,25 @@ func traducirError(ctx context.Context, err error) error {
 		return huma.Error422UnprocessableEntity(err.Error())
 	case errors.Is(err, service.ErrVentaNoEncontrada):
 		return huma.Error404NotFound(err.Error())
+	case errors.Is(err, service.ErrVentasNoConfigurado), errors.Is(err, service.ErrVentasNoDisponible):
+		slog.WarnContext(ctx, "Registro de venta no disponible", "error", err)
+		return huma.Error503ServiceUnavailable(primeraLinea(err))
+	case errors.Is(err, service.ErrVentasSesionRechazada), errors.Is(err, service.ErrVentasRespuestaInvalida):
+		slog.WarnContext(ctx, "respuesta inválida de Registro de venta", "error", err)
+		return huma.Error502BadGateway(primeraLinea(err))
 	default:
 		slog.ErrorContext(ctx, "error en operación de ventas", "error", err)
 		return huma.Error500InternalServerError("No se pudo completar la operación")
 	}
+}
+
+// primeraLinea devuelve solo el mensaje del error conocido, sin el detalle interno (URL, causa).
+func primeraLinea(err error) string {
+	for _, conocido := range []error{service.ErrVentasNoConfigurado, service.ErrVentasNoDisponible,
+		service.ErrVentasSesionRechazada, service.ErrVentasRespuestaInvalida} {
+		if errors.Is(err, conocido) {
+			return conocido.Error()
+		}
+	}
+	return "No se pudo completar la operación"
 }

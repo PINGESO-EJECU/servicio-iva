@@ -6,3 +6,6 @@ dist/
 coverage/
 coverage.out
 entrega/
+
+# Planilla descargada en la demo
+/resumen-iva.xlsx
