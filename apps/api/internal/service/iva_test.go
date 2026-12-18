@@ -52,8 +52,9 @@ func TestValidarRango(t *testing.T) {
 }
 
 type repoFalso struct {
-	venta  Venta
-	huella string
+	venta         Venta
+	huella        string
+	sincronizadas []Venta
 }
 
 func (r *repoFalso) ResumirPeriodos(context.Context, string, string) ([]PeriodoIVA, error) {
@@ -67,10 +68,14 @@ func (r *repoFalso) ObtenerVenta(context.Context, string) (Venta, error) { retur
 func (r *repoFalso) AnularVenta(context.Context, Actor, string, string) (Venta, error) {
 	return r.venta, nil
 }
+func (r *repoFalso) GuardarSincronizadas(_ context.Context, _ Actor, ventas []Venta) (int, error) {
+	r.sincronizadas = append(r.sincronizadas, ventas...)
+	return len(ventas), nil
+}
 
 func TestRegistrarVentaCalculaYNormaliza(t *testing.T) {
 	repo := &repoFalso{}
-	s := Nuevo(repo)
+	s := Nuevo(repo, nil)
 	s.ahora = func() time.Time { return time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC) }
 	fecha := time.Date(2026, 10, 1, 2, 30, 0, 0, time.UTC)
 	venta, _, err := s.RegistrarVenta(context.Background(), Actor{}, "clave", NuevaVenta{

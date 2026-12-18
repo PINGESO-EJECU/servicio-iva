@@ -3,7 +3,7 @@ set -euo pipefail
 
 salida=${1:?Indica dónde guardar los archivos de imagen}
 revision=$(git rev-parse HEAD)
-fuente=${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-Sebastianeytor/servicio-iva}
+fuente=${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-PINGESO-EJECU/servicio-iva}
 plataformas=(amd64)
 if [[ "${GITHUB_REF:-}" == refs/tags/v* ]]; then
   plataformas+=(arm64)

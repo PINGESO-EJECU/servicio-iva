@@ -57,17 +57,20 @@ type Repositorio interface {
 	RegistrarVenta(ctx context.Context, actor Actor, clave, huella string, venta Venta) (Venta, bool, error)
 	ObtenerVenta(ctx context.Context, ventaID string) (Venta, error)
 	AnularVenta(ctx context.Context, actor Actor, ventaID, motivo string) (Venta, error)
+	// GuardarSincronizadas agrega las ventas que no existan y devuelve cuántas eran nuevas.
+	GuardarSincronizadas(ctx context.Context, actor Actor, ventas []Venta) (int, error)
 }
 
 // Servicio aplica las reglas del IVA sobre el repositorio.
 type Servicio struct {
-	repo  Repositorio
-	ahora func() time.Time
+	repo   Repositorio
+	fuente FuenteVentas
+	ahora  func() time.Time
 }
 
-// Nuevo crea el servicio.
-func Nuevo(repo Repositorio) *Servicio {
-	return &Servicio{repo: repo, ahora: time.Now}
+// Nuevo crea el servicio. fuente puede ser nil si Registro de venta no está configurado.
+func Nuevo(repo Repositorio, fuente FuenteVentas) *Servicio {
+	return &Servicio{repo: repo, fuente: fuente, ahora: time.Now}
 }
 
 // ListarPeriodos resume el IVA por mes con filtros AAAA-MM opcionales e inclusivos.
@@ -84,8 +87,13 @@ func (s *Servicio) RegistrarVenta(ctx context.Context, actor Actor, clave string
 	if nueva.Fecha.After(s.ahora().Add(5 * time.Minute)) {
 		return Venta{}, false, ErrFechaFutura
 	}
+	venta := calcularVenta(nueva)
+	return s.repo.RegistrarVenta(ctx, actor, clave, huella(venta), venta)
+}
+
+func calcularVenta(nueva NuevaVenta) Venta {
 	neto, iva := CalcularIVA(nueva.Total)
-	venta := Venta{
+	return Venta{
 		VentaID: strings.ToLower(nueva.VentaID),
 		Fecha:   nueva.Fecha.UTC(),
 		Periodo: PeriodoDe(nueva.Fecha),
@@ -94,7 +102,6 @@ func (s *Servicio) RegistrarVenta(ctx context.Context, actor Actor, clave string
 		IVA:     iva,
 		Estado:  EstadoVigente,
 	}
-	return s.repo.RegistrarVenta(ctx, actor, clave, huella(venta), venta)
 }
 
 // ObtenerVenta devuelve una venta registrada.

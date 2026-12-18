@@ -1,0 +1,4 @@
+Origen: https://github.com/PINGESO-EJECU/ejecu-registro-ventas/blob/main/contracts/openapi.yaml
+Commit: a5177f023d408e44cd26296fc4f8783474ece4ba (2026-12-04)
+Copiado: 2026-12-18
+Versión del contrato: 1.0.0

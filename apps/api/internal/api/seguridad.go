@@ -20,6 +20,14 @@ type Verificador interface {
 
 type claveSesion struct{}
 
+type claveToken struct{}
+
+// tokenDe devuelve el JWT recibido, para reenviarlo a otros servicios.
+func tokenDe(ctx context.Context) string {
+	token, _ := ctx.Value(claveToken{}).(string)
+	return token
+}
+
 // sesionDe devuelve la sesión que dejó el middleware de seguridad.
 func sesionDe(ctx context.Context) auth.Sesion {
 	sesion, _ := ctx.Value(claveSesion{}).(auth.Sesion)
@@ -78,7 +86,7 @@ func protegido(a huma.API, v Verificador, permiso string) huma.Middlewares {
 			_ = huma.WriteErr(a, ctx, http.StatusForbidden, "No tienes el permiso "+permiso)
 			return
 		}
-		siguiente(huma.WithValue(ctx, claveSesion{}, sesion))
+		siguiente(huma.WithValue(huma.WithValue(ctx, claveSesion{}, sesion), claveToken{}, token))
 	}}
 }
 

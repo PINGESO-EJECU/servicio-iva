@@ -93,13 +93,13 @@ Para integrar el microcomponente usa las [instrucciones del paquete UI](apps/web
 
 ## CI y entregas
 
-- [GitHub Actions](https://github.com/Sebastianeytor/servicio-iva/actions/workflows/ci.yml)
+- [GitHub Actions](https://github.com/PINGESO-EJECU/servicio-iva/actions/workflows/ci.yml)
 - [Configuración del curso y pasos de publicación](docs/entrega.md)
 - [Escenarios comprobados y modos de falla](docs/modos-de-falla.md)
 - [Pendientes funcionales](docs/pendientes-funcionales.md)
 
 ## Evidencia del Hito 0
 
-- [Pipeline aprobado en `main`](https://github.com/Sebastianeytor/servicio-iva/actions/runs/46286580619)
+- [Pipeline aprobado en `main`](https://github.com/PINGESO-EJECU/servicio-iva/actions/runs/46286580619)
 - [Proyecto en SonarQube Cloud](https://sonarcloud.io/project/overview?id=Sebastianeytor_servicio-iva)
 - `main` protegida: PR obligatorio con una aprobación y checks `calidad`, `seguridad` e `imagen`.

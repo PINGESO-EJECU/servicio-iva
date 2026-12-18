@@ -11,6 +11,7 @@ import (
 
 	"servicio-iva/internal/api"
 	"servicio-iva/internal/auth"
+	"servicio-iva/internal/clientes/ventas"
 	"servicio-iva/internal/config"
 	"servicio-iva/internal/service"
 	"servicio-iva/internal/servidorhttp"
@@ -66,9 +67,18 @@ func ejecutar(exportarOpenAPI, exportarDemo bool) error {
 	}
 	defer baseDatos.Close()
 
+	var fuente service.FuenteVentas
+	if cfg.VentasURL != "" {
+		cliente, err := ventas.Nuevo(cfg.VentasURL)
+		if err != nil {
+			return err
+		}
+		fuente = cliente
+	}
+
 	mux, _ := api.Nueva(api.Dependencias{
 		Entorno:            cfg.Entorno,
-		Servicio:           service.Nuevo(store.Nuevo(baseDatos)),
+		Servicio:           service.Nuevo(store.Nuevo(baseDatos), fuente),
 		Verificador:        auth.NuevoVerificador(cfg.AuthJWKSURL, cfg.AuthEmisor, cfg.AuthAudiencia),
 		ComprobarBaseDatos: baseDatos.Ping,
 	})

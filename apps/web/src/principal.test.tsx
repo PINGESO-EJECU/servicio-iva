@@ -12,12 +12,14 @@ vi.mock("msw/browser", () => ({ setupWorker: () => ({ start: dobles.iniciar }) }
 
 beforeEach(() => {
   vi.resetModules()
+  vi.clearAllMocks()
   dobles.montar.mockReset()
   dobles.iniciar.mockReset().mockResolvedValue(undefined)
   document.body.innerHTML = '<div id="raiz"></div>'
 })
 
 afterEach(() => {
+  vi.clearAllMocks()
   vi.unstubAllEnvs()
   vi.restoreAllMocks()
   document.body.replaceChildren()

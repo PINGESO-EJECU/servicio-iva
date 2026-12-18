@@ -91,12 +91,12 @@ func arrancar(t *testing.T, nombreBinario string, entorno []string, argumentos .
 	return ""
 }
 
-func arrancarAPI(t *testing.T, zona, entorno, baseDatos, jwksURL string) string {
+func arrancarAPI(t *testing.T, zona, entorno, baseDatos, jwksURL string, extra ...string) string {
 	t.Helper()
-	return arrancar(t, "BINARIO_IVA_E2E", []string{
+	return arrancar(t, "BINARIO_IVA_E2E", append([]string{
 		"API_PORT=0", "API_ENV=" + entorno, "TZ=" + zona, "DATABASE_URL=" + baseDatos,
 		"AUTH_JWKS_URL=" + jwksURL, "AUTH_ISSUER=" + auth.EmisorIdentidad, "AUTH_AUDIENCE=iva",
-	})
+	}, extra...))
 }
 
 // identidad publica un JWKS de prueba, como lo haría Identidad (Grupo 6).

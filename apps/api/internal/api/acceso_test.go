@@ -32,6 +32,15 @@ func (repoMemoria) ObtenerVenta(context.Context, string) (service.Venta, error) 
 func (repoMemoria) AnularVenta(context.Context, service.Actor, string, string) (service.Venta, error) {
 	return service.Venta{VentaID: ventaPrueba, Estado: service.EstadoAnulada}, nil
 }
+func (repoMemoria) GuardarSincronizadas(_ context.Context, _ service.Actor, ventas []service.Venta) (int, error) {
+	return len(ventas), nil
+}
+
+type fuenteMemoria struct{}
+
+func (fuenteMemoria) ListarVentas(context.Context, string, int, int) ([]service.VentaOrigen, error) {
+	return []service.VentaOrigen{}, nil
+}
 
 type endpoint struct {
 	nombre, metodo, ruta, cuerpo, permiso string
@@ -44,13 +53,14 @@ var endpoints = []endpoint{
 		`{"ventaId":"` + ventaPrueba + `","fecha":"2026-11-10T15:00:00-03:00","total":11990}`, auth.PermisoOperar},
 	{"consultar venta", http.MethodGet, "/api/ventas-iva/" + ventaPrueba, "", auth.PermisoConsultar},
 	{"anular venta", http.MethodPost, "/api/ventas-iva/" + ventaPrueba + "/anulacion", `{"motivo":"Anulada en caja"}`, auth.PermisoOperar},
+	{"sincronizar ventas", http.MethodPost, "/api/ventas-iva/sincronizacion", "", auth.PermisoOperar},
 }
 
 func prepararAPI(t *testing.T, jwksURL string) http.Handler {
 	t.Helper()
 	mux, _ := Nueva(Dependencias{
 		Entorno:     "test",
-		Servicio:    service.Nuevo(repoMemoria{}),
+		Servicio:    service.Nuevo(repoMemoria{}, fuenteMemoria{}),
 		Verificador: auth.NuevoVerificador(jwksURL, auth.EmisorIdentidad, "iva"),
 	})
 	return mux

@@ -19,6 +19,9 @@ type Config struct {
 	AuthJWKSURL   string // AUTH_JWKS_URL, p. ej. http://backend:8080/.well-known/jwks.json
 	AuthEmisor    string // AUTH_ISSUER, por defecto base-tecnica-grupo6
 	AuthAudiencia string // AUTH_AUDIENCE, opcional: si se define, el token debe incluirla en aud
+
+	// Registro de venta (Grupo 9). Opcional: sin ella, la sincronización responde 503.
+	VentasURL string // VENTAS_URL, p. ej. http://backend-ventas:8080
 }
 
 // Cargar lee la configuración desde variables de entorno.
@@ -63,8 +66,17 @@ func Cargar() (Config, error) {
 		emisor = "base-tecnica-grupo6"
 	}
 
+	ventasURL := strings.TrimSpace(os.Getenv("VENTAS_URL"))
+	if ventasURL != "" {
+		destino, err := url.Parse(ventasURL)
+		if err != nil || destino.Host == "" || (destino.Scheme != "http" && destino.Scheme != "https") || destino.User != nil {
+			return Config{}, fmt.Errorf("VENTAS_URL debe ser la URL HTTP de Registro de venta, sin credenciales (o quedar vacía)")
+		}
+	}
+
 	return Config{
-		Puerto: puerto, Entorno: entorno, Zona: zona, BaseDatosURL: baseDatosURL,
+		VentasURL: ventasURL,
+		Puerto:    puerto, Entorno: entorno, Zona: zona, BaseDatosURL: baseDatosURL,
 		AuthJWKSURL: jwksURL, AuthEmisor: emisor, AuthAudiencia: strings.TrimSpace(os.Getenv("AUTH_AUDIENCE")),
 	}, nil
 }

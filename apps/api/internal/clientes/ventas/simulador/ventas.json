@@ -1,0 +1,138 @@
+[
+  {
+    "id": "9a9a0000-0000-4000-a000-000000000001",
+    "version": "1",
+    "vendedor_id": "0b6c2a1e-5d4f-4e3a-9b8c-7a6f5e4d3c2b",
+    "fecha": "2026-10-05T14:00:00-03:00",
+    "medio_pago": "efectivo",
+    "estado": "confirmada",
+    "total": 11990,
+    "detalles": [
+      {
+        "producto_id": "5f1e2d3c-4b5a-4968-8776-a5b4c3d2e1f0",
+        "nombre": "Café en grano 1 kg",
+        "cantidad": 2,
+        "precio_unitario": 5995,
+        "costo_unitario": 3900,
+        "subtotal": 11990
+      }
+    ]
+  },
+  {
+    "id": "9a9a0000-0000-4000-a000-000000000002",
+    "version": "2",
+    "vendedor_id": "0b6c2a1e-5d4f-4e3a-9b8c-7a6f5e4d3c2b",
+    "fecha": "2026-10-20T11:30:00-03:00",
+    "medio_pago": "debito",
+    "estado": "confirmada",
+    "total": 47600,
+    "detalles": [
+      {
+        "producto_id": "6a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+        "nombre": "Molinillo manual",
+        "cantidad": 1,
+        "precio_unitario": 35700,
+        "costo_unitario": 22000,
+        "subtotal": 35700
+      },
+      {
+        "producto_id": "5f1e2d3c-4b5a-4968-8776-a5b4c3d2e1f0",
+        "nombre": "Café en grano 1 kg",
+        "cantidad": 2,
+        "precio_unitario": 5950,
+        "costo_unitario": 3900,
+        "subtotal": 11900
+      }
+    ]
+  },
+  {
+    "id": "9a9a0000-0000-4000-a000-000000000003",
+    "version": "3",
+    "vendedor_id": "0b6c2a1e-5d4f-4e3a-9b8c-7a6f5e4d3c2b",
+    "fecha": "2026-11-03T09:15:00-03:00",
+    "medio_pago": "credito",
+    "estado": "rechazada",
+    "total": 23800,
+    "detalles": [
+      {
+        "producto_id": "7b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e",
+        "nombre": "Taza de cerámica",
+        "cantidad": 4,
+        "precio_unitario": 5950,
+        "costo_unitario": 2500,
+        "subtotal": 23800
+      }
+    ]
+  },
+  {
+    "id": "9a9a0000-0000-4000-a000-000000000004",
+    "version": "2",
+    "vendedor_id": "0b6c2a1e-5d4f-4e3a-9b8c-7a6f5e4d3c2b",
+    "fecha": "2026-11-12T18:45:00-03:00",
+    "medio_pago": "transferencia",
+    "estado": "confirmada",
+    "total": 35700,
+    "detalles": [
+      {
+        "producto_id": "6a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+        "nombre": "Molinillo manual",
+        "cantidad": 1,
+        "precio_unitario": 35700,
+        "costo_unitario": 22000,
+        "subtotal": 35700
+      }
+    ],
+    "cambio_pendiente": {
+      "usuario": "0b6c2a1e-5d4f-4e3a-9b8c-7a6f5e4d3c2b",
+      "borrar": false,
+      "productos": [
+        {
+          "producto_id": "6a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+          "cantidad": 1
+        },
+        {
+          "producto_id": "7b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e",
+          "cantidad": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "9a9a0000-0000-4000-a000-000000000005",
+    "version": "5",
+    "vendedor_id": "0b6c2a1e-5d4f-4e3a-9b8c-7a6f5e4d3c2b",
+    "fecha": "2026-12-01T02:30:00Z",
+    "medio_pago": "efectivo",
+    "estado": "confirmada",
+    "total": 5990,
+    "detalles": [
+      {
+        "producto_id": "5f1e2d3c-4b5a-4968-8776-a5b4c3d2e1f0",
+        "nombre": "Café en grano 1 kg",
+        "cantidad": 1,
+        "precio_unitario": 5990,
+        "costo_unitario": 3900,
+        "subtotal": 5990
+      }
+    ]
+  },
+  {
+    "id": "9a9a0000-0000-4000-a000-000000000006",
+    "version": "6",
+    "vendedor_id": "0b6c2a1e-5d4f-4e3a-9b8c-7a6f5e4d3c2b",
+    "fecha": "2026-12-10T16:20:00-03:00",
+    "medio_pago": "debito",
+    "estado": "confirmada",
+    "total": 119000,
+    "detalles": [
+      {
+        "producto_id": "7b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e",
+        "nombre": "Taza de cerámica",
+        "cantidad": 20,
+        "precio_unitario": 5950,
+        "costo_unitario": 2500,
+        "subtotal": 119000
+      }
+    ]
+  }
+]

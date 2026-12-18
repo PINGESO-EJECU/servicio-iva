@@ -89,6 +89,25 @@ curl.exe -s -H "Authorization: Bearer $AUDITOR" "$API/api/periodos-iva"         
 curl.exe -s -H "Authorization: Bearer $AUDITOR" -o resumen-iva.xlsx "$API/api/periodos-iva/exportaciones"
 ```
 
+## 5b. Consumir Registro de venta (Grupo 9) con su simulador
+
+En otra terminal, que debe quedar abierta:
+
+```powershell
+cd C:\Users\sebas\Desktop\IVA\servicio-iva\apps\api
+go run ./cmd/mock-ventas
+```
+
+En `.env` debe estar `VENTAS_URL=http://host.docker.internal:5198` (si lo cambias, `docker compose up -d`).
+
+```powershell
+curl.exe -s -i -X POST "$API/api/ventas-iva/sincronizacion" -H "Authorization: Bearer $OPERADOR"   # 200: 6 leídas, 5 nuevas, 1 omitida (rechazada)
+curl.exe -s -i -X POST "$API/api/ventas-iva/sincronizacion" -H "Authorization: Bearer $OPERADOR"   # 200: 0 nuevas, 5 ya registradas
+curl.exe -s -H "Authorization: Bearer $AUDITOR" "$API/api/periodos-iva"                             # octubre a diciembre
+```
+
+Si cierras `mock-ventas` y repites la sincronización, la API responde 503 "Registro de venta no responde".
+
 ## 6. Datos y auditoría en PostgreSQL
 
 Cambia `iva` por los valores de `POSTGRES_USER` y `POSTGRES_DB` de tu `.env` si son otros.

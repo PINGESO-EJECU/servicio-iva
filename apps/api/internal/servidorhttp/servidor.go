@@ -57,7 +57,10 @@ func Servir(puerto, servicio, version string, handler http.Handler) error {
 		cierre, cancelar := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancelar()
 		if err := servidor.Shutdown(cierre); err != nil {
-			return err
+			// Una conexión abierta que nunca envió una petición puede retener el cierre ordenado
+			// hasta el límite. Pasado ese tiempo se cierran las conexiones que queden.
+			logger.Warn("cierre forzado: quedaban conexiones abiertas", "error", err.Error())
+			_ = servidor.Close()
 		}
 		if err := <-estado; !errors.Is(err, http.ErrServerClosed) {
 			return err

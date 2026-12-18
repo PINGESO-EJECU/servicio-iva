@@ -152,6 +152,9 @@ func TestCicloDeVentas(t *testing.T) {
 		})
 	}
 	grupo.Wait()
+	// Con solicitudes simultáneas el cliente puede abrir conexiones que no llega a usar. Se cierran
+	// para que el servidor termine de inmediato al final de la prueba.
+	clienteHTTP.CloseIdleConnections()
 	fmt.Fprintf(&r, "- 8 solicitudes → %d nueva y %d repetidas.\n", nuevas, repetidas)
 	anotarPeriodosVentas(t, &r, api, auditor)
 
