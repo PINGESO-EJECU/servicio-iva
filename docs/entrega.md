@@ -97,3 +97,12 @@ El Hito 0 requiere el pipeline aprobado en `main`, el proyecto y Quality Gate de
 activos y evidencia de la protección de rama. Agrega a la entrega los enlaces a la
 corrida aprobada en `main` y al proyecto SonarQube. Los resultados locales se pueden
 usar al revisar el PR.
+
+## Cambios incompatibles aceptados del contrato
+
+`scripts/compatibilidad-openapi.sh` compara el contrato con el de la rama base usando oasdiff y
+falla ante cualquier cambio incompatible. En el Hito 2 hay uno intencional: `GET /api/periodos-iva`
+y `GET /api/periodos-iva/exportaciones` dejan de aceptar acceso anónimo y exigen la sesión de
+Identidad (cookie `sesion` o Bearer), como pide la rúbrica. Ese cambio queda listado en
+`contracts/cambios-incompatibles-aceptados.txt`, y cualquier otro cambio incompatible sigue
+haciendo fallar el pipeline. La versión del contrato sube de 0.1.0 a 0.2.0.

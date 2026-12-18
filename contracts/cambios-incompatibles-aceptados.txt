@@ -1,0 +1,4 @@
+GET /api/periodos-iva the endpoint no longer allows anonymous access and now only accepts `sesion, bearer`
+GET /api/periodos-iva/exportaciones the endpoint no longer allows anonymous access and now only accepts `sesion, bearer`
+GET /api/periodos-iva the endpoint no longer allows anonymous access and now only accepts 'sesion, bearer'
+GET /api/periodos-iva/exportaciones the endpoint no longer allows anonymous access and now only accepts 'sesion, bearer'
