@@ -15,6 +15,7 @@ env:
   GOVULNCHECK_VERSION: v1.9.0
   OASDIFF_VERSION: v1.35.0
   DOCKLE_VERSION: v0.4.15
+  GITLEAKS_VERSION: v8.30.1
 
 jobs:
   calidad:
@@ -63,10 +64,15 @@ jobs:
             echo "::error::SonarQube es obligatorio. Configura estos GitHub Actions Secrets: ${faltantes[*]}"
             exit 1
           fi
+      # Desde la transferencia a PINGESO-EJECU, SonarQube Cloud no puede leer el PR desde GitHub
+      # para autoconfigurarlo, así que se le pasan los datos del PR de forma explícita.
       - uses: SonarSource/sonarqube-scan-action@4d1dc0c91ee400dcf8a6dddf2f705ac36542e304 # v8.4.0
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+        with:
+          args: >-
+            ${{ github.event_name == 'pull_request' && format('-Dsonar.pullrequest.key={0} -Dsonar.pullrequest.branch={1} -Dsonar.pullrequest.base={2}', github.event.pull_request.number, github.head_ref, github.base_ref) || '' }}
       - uses: SonarSource/sonarqube-quality-gate-action@7a5fffe8e523c40e0c740b6bc2712ab503e52efa # v1.2.1
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -86,7 +92,6 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
-      pull-requests: read # Gitleaks consulta los commits del PR.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -100,12 +105,14 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
-      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+      # gitleaks-action exige una licencia (GITLEAKS_LICENSE) en repos de organizaciones; el CLI de Gitleaks
+      # (MIT) hace el mismo análisis. En un PR revisa solo sus commits, en main todo el historial.
+      - name: Secretos en el historial (Gitleaks)
         env:
-          GITHUB_TOKEN: ${{ github.token }}
-          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
-          GITLEAKS_VERSION: 8.30.1
-          GITLEAKS_ENABLE_COMMENTS: "false"
+          RANGO: ${{ github.event_name == 'pull_request' && format('{0}..{1}', github.event.pull_request.base.sha, github.event.pull_request.head.sha) || '' }}
+        run: >-
+          go run "github.com/zricethezav/gitleaks/v8@$GITLEAKS_VERSION" git
+          --redact --no-banner --verbose ${RANGO:+--log-opts="$RANGO"} .
       - name: Vulnerabilidades alcanzables en Go
         if: ${{ !cancelled() }}
         working-directory: apps/api
