@@ -20,7 +20,7 @@ services:
       context: .
       dockerfile: apps/api/Dockerfile.migrate
     environment:
-      DATABASE_URL: ${DATABASE_URL:?Completa DATABASE_URL en .env}
+      GOOSE_DBSTRING: ${DATABASE_URL:?Completa DATABASE_URL en .env}
     depends_on:
       postgres:
         condition: service_healthy
