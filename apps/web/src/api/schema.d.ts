@@ -13,7 +13,7 @@ export interface paths {
     }
     /**
      * Lista el IVA por mes
-     * @description Para cada mes devuelve ventas netas, IVA débito, total e IVA acumulado del año. Por ahora responde datos simulados.
+     * @description Para cada mes con ventas vigentes devuelve ventas netas, IVA débito, total e IVA acumulado del año. Lee PostgreSQL. Requiere el permiso `iva:consultar`.
      */
     get: operations["listar-periodos-iva"]
     put?: never
@@ -33,11 +33,71 @@ export interface paths {
     }
     /**
      * Descarga los períodos de IVA en Excel
-     * @description Exporta Mes (AAAA-MM), Ventas netas, IVA débito y Total. Los importes son enteros en pesos chilenos.
+     * @description Exporta Mes (AAAA-MM), Ventas netas, IVA débito y Total. Los importes son enteros en pesos chilenos. Requiere el permiso `iva:exportar`.
      */
     get: operations["exportar-periodos-iva"]
     put?: never
     post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/api/ventas-iva": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Registra una venta para el IVA
+     * @description Calcula neto e IVA (19 % incluido) y el mes tributario en hora de Chile. Guarda la venta y una fila de auditoría. Requiere `iva:operar` e `Idempotency-Key`.
+     */
+    post: operations["registrar-venta-iva"]
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/api/ventas-iva/{ventaId}": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Consulta una venta registrada
+     * @description Requiere `iva:consultar`.
+     */
+    get: operations["consultar-venta-iva"]
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/api/ventas-iva/{ventaId}/anulacion": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Anula una venta
+     * @description La venta deja de sumar IVA y queda una fila de auditoría. Anular otra vez no cambia nada (idempotente por estado). Requiere `iva:operar`.
+     */
+    post: operations["anular-venta-iva"]
     delete?: never
     options?: never
     head?: never
@@ -82,6 +142,19 @@ export interface paths {
 export type webhooks = Record<string, never>
 export interface components {
   schemas: {
+    AnularVentaInputBody: {
+      /**
+       * Format: uri
+       * @description A URL to the JSON Schema for this object.
+       * @example https://example.com/schemas/AnularVentaInputBody.json
+       */
+      readonly $schema?: string
+      /**
+       * @description motivo que queda en la auditoría
+       * @example Venta anulada en Registro de venta
+       */
+      motivo: string
+    }
     ErrorDetail: {
       /** @description Where the error occurred, e.g. 'body.items[3].tags' or 'path.thing-id' */
       location?: string
@@ -169,6 +242,30 @@ export interface components {
        */
       total: number
     }
+    RegistrarVentaInputBody: {
+      /**
+       * Format: uri
+       * @description A URL to the JSON Schema for this object.
+       * @example https://example.com/schemas/RegistrarVentaInputBody.json
+       */
+      readonly $schema?: string
+      /**
+       * Format: date-time
+       * @description fecha de la venta en Registro de venta (RFC 3339)
+       */
+      fecha: string
+      /**
+       * Format: int64
+       * @description total con IVA incluido, en pesos
+       * @example 11990
+       */
+      total: number
+      /**
+       * Format: uuid
+       * @description id de la venta en Registro de venta
+       */
+      ventaId: string
+    }
     SaludOutputBody: {
       /**
        * Format: uri
@@ -181,6 +278,52 @@ export interface components {
        * @example ok
        */
       estado: string
+    }
+    Venta: {
+      /**
+       * Format: uri
+       * @description A URL to the JSON Schema for this object.
+       * @example https://example.com/schemas/Venta.json
+       */
+      readonly $schema?: string
+      /**
+       * @description Las ventas anuladas no suman IVA
+       * @enum {string}
+       */
+      estado: "vigente" | "anulada"
+      /**
+       * Format: date-time
+       * @description Fecha y hora de la venta (RFC 3339)
+       */
+      fecha: string
+      /**
+       * Format: int64
+       * @description IVA débito (19 %), en pesos
+       * @example 1914
+       */
+      iva: number
+      /**
+       * Format: int64
+       * @description Monto neto, en pesos
+       * @example 10076
+       */
+      neto: number
+      /**
+       * @description Mes tributario en hora de Chile, AAAA-MM
+       * @example 2026-11
+       */
+      periodo: string
+      /**
+       * Format: int64
+       * @description Total con IVA incluido, en pesos
+       * @example 11990
+       */
+      total: number
+      /**
+       * Format: uuid
+       * @description Identificador de la venta en Registro de venta
+       */
+      ventaId: string
     }
   }
   responses: never
@@ -220,8 +363,44 @@ export interface operations {
           "application/json": components["schemas"]["ListarPeriodosOutputBody"]
         }
       }
-      /** @description Error */
-      default: {
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+      /** @description Service Unavailable */
+      503: {
         headers: {
           [name: string]: unknown
         }
@@ -263,6 +442,24 @@ export interface operations {
           "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown
         }
       }
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
       /** @description Unprocessable Entity */
       422: {
         headers: {
@@ -274,6 +471,257 @@ export interface operations {
       }
       /** @description Internal Server Error */
       500: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+    }
+  }
+  "registrar-venta-iva": {
+    parameters: {
+      query?: never
+      header: {
+        /** @description Clave única por intento. Repetir la misma solicitud con la misma clave devuelve la misma respuesta sin duplicar la venta */
+        "Idempotency-Key": string
+      }
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RegistrarVentaInputBody"]
+      }
+    }
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          "Idempotent-Replayed"?: boolean
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["Venta"]
+        }
+      }
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+    }
+  }
+  "consultar-venta-iva": {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description id de la venta */
+        ventaId: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          "Idempotent-Replayed"?: boolean
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["Venta"]
+        }
+      }
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+    }
+  }
+  "anular-venta-iva": {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description id de la venta */
+        ventaId: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AnularVentaInputBody"]
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          "Idempotent-Replayed"?: boolean
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["Venta"]
+        }
+      }
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ErrorModel"]
+        }
+      }
+      /** @description Service Unavailable */
+      503: {
         headers: {
           [name: string]: unknown
         }

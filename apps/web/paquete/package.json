@@ -1,7 +1,7 @@
 {
   "name": "@sebastianeytor/servicio-iva-ui",
-  "version": "0.1.0",
-  "versionContrato": "0.1.0",
+  "version": "0.2.0",
+  "versionContrato": "0.2.0",
   "description": "Microcomponente React para consultar y exportar períodos de IVA",
   "type": "module",
   "types": "./dist/tipos/componentes/index.d.ts",

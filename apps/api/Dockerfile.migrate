@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e
-FROM --platform=$BUILDPLATFORM golang:1.26.11-alpine3.23@sha256:23f198931d4bd83b4f5a613bd75656257ae8bf832dcbc2db80e1050b5219ca2a AS compilar
+FROM --platform=$BUILDPLATFORM golang:1.26.12-alpine3.24@sha256:331a6c8bb44067c328e5bf9b1dece056b1583432ece8f14fd160166c12fc98ef AS compilar
 ARG TARGETOS TARGETARCH
 WORKDIR /compilar-goose
 # Goose v3.24.1 (versión fijada en el DAS) se compila con versiones corregidas
@@ -10,16 +10,18 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     go mod init compilar-goose && \
     go get github.com/pressly/goose/v3/cmd/goose@v3.24.1 \
       github.com/jackc/pgx/v5@v5.10.0 \
-      golang.org/x/crypto@v0.58.0 \
-      golang.org/x/text@v0.43.0 && \
+      golang.org/x/crypto@v0.60.0 \
+      golang.org/x/text@v0.44.0 && \
     CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags='-s -w' \
       -tags='no_clickhouse no_mssql no_mysql no_sqlite3 no_vertica no_ydb no_libsql' \
       -o /out/goose github.com/pressly/goose/v3/cmd/goose
 
-FROM alpine:3.23.7@sha256:ff7f0c727dd796aa36787bfcd9a64bf35a6ce72a73451b3359fde849b6703d63
+# Imagen final sin shell ni paquetes del sistema (como la API): solo el binario de Goose y las
+# migraciones. Goose lee GOOSE_DRIVER, GOOSE_MIGRATION_DIR y GOOSE_DBSTRING del entorno.
+FROM gcr.io/distroless/static-debian13:nonroot@sha256:f7f8f729987ad0fdf6b05eeeae94b26e6a0f613bdf46feea7fc40f7bd72953e6
 WORKDIR /app
-COPY --from=compilar --chown=65532:65532 /out/goose /usr/local/bin/goose
-COPY --chown=65532:65532 apps/api/db/migrations/ /app/db/migrations/
-COPY --chown=65532:65532 --chmod=0755 apps/api/db/migrar.sh /usr/local/bin/migrar
-USER 65532:65532
-ENTRYPOINT ["/usr/local/bin/migrar"]
+COPY --from=compilar --chown=nonroot:nonroot /out/goose /usr/local/bin/goose
+COPY --chown=nonroot:nonroot apps/api/db/migrations/ /app/db/migrations/
+ENV GOOSE_DRIVER=postgres GOOSE_MIGRATION_DIR=/app/db/migrations
+USER nonroot:nonroot
+ENTRYPOINT ["/usr/local/bin/goose", "-env=none", "up"]

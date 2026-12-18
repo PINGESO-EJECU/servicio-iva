@@ -11,6 +11,8 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
+
+	"servicio-iva/internal/registro"
 )
 
 // Comprobar permite que la imagen compruebe su salud sin incluir otro ejecutable.
@@ -36,15 +38,16 @@ func Servir(puerto, servicio, version string, handler http.Handler) error {
 	if err != nil {
 		return err
 	}
+	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil)).With("servicio", servicio)
+	slog.SetDefault(logger)
 	servidor := &http.Server{
-		Handler:           handler,
+		Handler:           registro.Middleware(logger, handler),
 		ReadHeaderTimeout: 5 * time.Second,
 		IdleTimeout:       60 * time.Second,
 	}
 	estado := make(chan error, 1)
 	go func() { estado <- servidor.Serve(escucha) }()
-	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
-	logger.Info("servidor iniciado", "servicio", servicio, "version", version,
+	logger.Info("servidor iniciado", "version", version,
 		"puerto", escucha.Addr().(*net.TCPAddr).Port)
 
 	select {

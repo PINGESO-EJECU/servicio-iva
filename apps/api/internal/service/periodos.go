@@ -6,6 +6,9 @@ import (
 	"errors"
 )
 
+// ErrRangoInvertido indica que el filtro desde es posterior a hasta.
+var ErrRangoInvertido = errors.New("desde no puede ser posterior a hasta")
+
 // PeriodoIVA es el resumen de IVA de un mes.
 type PeriodoIVA struct {
 	Periodo      string `json:"periodo" example:"2026-11" doc:"Mes, formato AAAA-MM"`
@@ -15,7 +18,15 @@ type PeriodoIVA struct {
 	IVAAcumulado int64  `json:"ivaAcumulado" example:"4989496" doc:"IVA acumulado del año hasta este mes, en pesos"`
 }
 
-// Los mismos datos se usan en la demo mientras se integra Registro de venta.
+// ValidarRango comprueba que un rango AAAA-MM opcional no esté invertido.
+func ValidarRango(desde, hasta string) error {
+	if desde != "" && hasta != "" && desde > hasta {
+		return ErrRangoInvertido
+	}
+	return nil
+}
+
+// Los mismos datos se usan en la demo web (MSW) y en la planilla de ejemplo.
 //
 //go:embed periodos-simulados.json
 var jsonPeriodosSimulados []byte
@@ -32,18 +43,7 @@ func cargarPeriodosSimulados() []PeriodoIVA {
 	return datos.Periodos
 }
 
-// ListarPeriodos selecciona un rango inclusivo con filtros AAAA-MM opcionales.
-func ListarPeriodos(desde, hasta string) ([]PeriodoIVA, error) {
-	if desde != "" && hasta != "" && desde > hasta {
-		return nil, errors.New("desde no puede ser posterior a hasta")
-	}
-
-	periodos := make([]PeriodoIVA, 0, len(periodosSimulados))
-	for _, periodo := range periodosSimulados {
-		if (desde != "" && periodo.Periodo < desde) || (hasta != "" && periodo.Periodo > hasta) {
-			continue
-		}
-		periodos = append(periodos, periodo)
-	}
-	return periodos, nil
+// PeriodosSimulados devuelve los períodos de la demo. La API ya no los usa: lee PostgreSQL.
+func PeriodosSimulados() []PeriodoIVA {
+	return append([]PeriodoIVA(nil), periodosSimulados...)
 }

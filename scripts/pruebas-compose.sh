@@ -39,12 +39,13 @@ curl -fsS --max-time 5 "$api/readyz" | jq -e '.estado == "ok"'
 test "$(curl -fsS --max-time 5 "$web/healthz")" = ok
 curl -fsS --max-time 5 "$web/" > "$temporal/pagina.html"
 grep -F '<title>Resumen de IVA</title>' "$temporal/pagina.html"
-curl -fsS --max-time 5 "$web/api/periodos-iva?desde=2026-11" |
-  jq -e '.periodos | length == 1 and .[0].periodo == "2026-11"'
-curl -fsS --max-time 5 -D "$temporal/cabeceras" -o "$temporal/resumen.xlsx" \
-  "$web/api/periodos-iva/exportaciones?desde=2026-11"
-grep -Fi 'content-type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' "$temporal/cabeceras"
-grep -Fi 'content-disposition: attachment; filename="resumen-iva.xlsx"' "$temporal/cabeceras"
-python3 -m zipfile -t "$temporal/resumen.xlsx"
+"${compose[@]}" exec -T postgres sh -ec \
+  'psql -X -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc "SELECT to_regclass('"'"'ventas_iva'"'"') IS NOT NULL AND to_regclass('"'"'auditoria'"'"') IS NOT NULL"' | grep -x t
+# Sin sesión, la API rechaza las consultas y la exportación también a través del proxy web.
+for ruta in "/api/periodos-iva?desde=2026-11" "/api/periodos-iva/exportaciones?desde=2026-11"; do
+  test "$(curl -sS --max-time 5 -o "$temporal/problema.json" -w '%{http_code}' "$web$ruta")" = 401
+  jq -e '.status == 401' "$temporal/problema.json"
+done
+test "$(curl -sS --max-time 5 -o /dev/null -w '%{http_code}' -X POST "$api/api/ventas-iva")" = 401
 curl -fsS --retry-connrefused --retry 4 --retry-delay 1 --max-time 5 \
   -o /dev/null "http://$("${compose[@]}" port mailpit 8025)/readyz"

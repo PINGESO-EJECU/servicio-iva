@@ -10,11 +10,12 @@ COPY apps/web/ apps/web/
 COPY apps/api/internal/service/periodos-simulados.json apps/api/internal/service/periodos-simulados.json
 RUN pnpm --filter @servicio-iva/web build:docker
 
-FROM --platform=$BUILDPLATFORM golang:1.26.11-alpine3.23@sha256:23f198931d4bd83b4f5a613bd75656257ae8bf832dcbc2db80e1050b5219ca2a AS servidor
+FROM --platform=$BUILDPLATFORM golang:1.26.12-alpine3.24@sha256:331a6c8bb44067c328e5bf9b1dece056b1583432ece8f14fd160166c12fc98ef AS servidor
 WORKDIR /src
 COPY apps/api/go.mod apps/api/go.sum ./
 COPY apps/api/cmd/spa-server/ cmd/spa-server/
 COPY apps/api/internal/servidorhttp/ internal/servidorhttp/
+COPY apps/api/internal/registro/ internal/registro/
 ARG TARGETOS TARGETARCH VERSION=dev
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \

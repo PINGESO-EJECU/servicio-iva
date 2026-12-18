@@ -2,7 +2,7 @@
 
 ## Comprobación local
 
-Usa Go 1.26.11, Node 22.22.0, pnpm 10.13.1 y Docker Compose. Los comandos parten de la
+Usa Go 1.26.12, Node 22.22.0, pnpm 10.13.1 y Docker Compose. Los comandos parten de la
 raíz del repositorio.
 
 ```sh
@@ -30,12 +30,13 @@ MSW. `seguridad` y `imagen` revisan la dependencia y los artefactos que la inclu
 
 Con las versiones originales del DAS, el pipeline fallaba en `seguridad` e `imagen`.
 
-| Hallazgo                                                                                                                          | Solución                                                                                                                                    | Resultado                      |
-| --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| `govulncheck`: 18 vulnerabilidades alcanzables de la biblioteca estándar de Go 1.26.5                                             | Go 1.26.5 → 1.26.11, autorizado por el ayudante para todos los grupos                                                                       | 0 vulnerabilidades alcanzables |
-| `pnpm audit` y Trivy: Vite 8.1.5, [GHSA-587h-7wmj-h5pm](https://github.com/advisories/GHSA-587h-7wmj-h5pm)                        | Vite 8.1.5 → 8.1.6, autorizado por el ayudante                                                                                              | Sin hallazgos HIGH             |
-| Trivy: hallazgos HIGH en las imágenes `api` y `web`                                                                               | Se corrigen con Go 1.26.11                                                                                                                  | 0 en ambas imágenes            |
-| Trivy: 15 hallazgos (13 HIGH, 2 CRITICAL) en el binario de Goose v3.24.1, por `pgx` v5.7.1, `x/crypto` v0.31.0 y `x/text` v0.21.0 | Goose v3.24.1 se compila en un módulo temporal con `pgx` v5.10.0, `x/crypto` v0.58.0 y `x/text` v0.43.0 (ver `apps/api/Dockerfile.migrate`) | 0 en la imagen `migrate`       |
+| Hallazgo                                                                                                                                                                                                    | Solución                                                                                                                                    | Resultado                                           |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `govulncheck`: 18 vulnerabilidades alcanzables de la biblioteca estándar de Go 1.26.5                                                                                                                       | Go 1.26.5 → 1.26.11, autorizado por el ayudante para todos los grupos                                                                       | 0 vulnerabilidades alcanzables                      |
+| `pnpm audit` y Trivy: Vite 8.1.5, [GHSA-587h-7wmj-h5pm](https://github.com/advisories/GHSA-587h-7wmj-h5pm)                                                                                                  | Vite 8.1.5 → 8.1.6, autorizado por el ayudante                                                                                              | Sin hallazgos HIGH                                  |
+| Trivy: hallazgos HIGH en las imágenes `api` y `web`                                                                                                                                                         | Se corrigen con Go 1.26.11                                                                                                                  | 0 en ambas imágenes                                 |
+| Hito 2 (18-12): `govulncheck` y Trivy reportan GO-2026-7037/7039/7049/7051/7052 (Go 1.26.11, x/net 0.62.0) y Vite 8.1.6 CRITICAL ([GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7)) | Go 1.26.12, x/net 0.64.0 y Vite 8.1.7, con la misma autorización de cambio de versiones                                                     | 0 vulnerabilidades alcanzables y sin hallazgos HIGH |
+| Trivy: 15 hallazgos (13 HIGH, 2 CRITICAL) en el binario de Goose v3.24.1, por `pgx` v5.7.1, `x/crypto` v0.31.0 y `x/text` v0.21.0                                                                           | Goose v3.24.1 se compila en un módulo temporal con `pgx` v5.10.0, `x/crypto` v0.58.0 y `x/text` v0.43.0 (ver `apps/api/Dockerfile.migrate`) | 0 en la imagen `migrate`                            |
 
 El cambio en Goose se aparta del método de instalación del DAS (`go install` con su propio
 `go.mod`). Se hizo así porque el DAS indica actualizar la dependencia cuando el hallazgo
@@ -96,3 +97,12 @@ El Hito 0 requiere el pipeline aprobado en `main`, el proyecto y Quality Gate de
 activos y evidencia de la protección de rama. Agrega a la entrega los enlaces a la
 corrida aprobada en `main` y al proyecto SonarQube. Los resultados locales se pueden
 usar al revisar el PR.
+
+## Cambios incompatibles aceptados del contrato
+
+`scripts/compatibilidad-openapi.sh` compara el contrato con el de la rama base usando oasdiff y
+falla ante cualquier cambio incompatible. En el Hito 2 hay uno intencional: `GET /api/periodos-iva`
+y `GET /api/periodos-iva/exportaciones` dejan de aceptar acceso anónimo y exigen la sesión de
+Identidad (cookie `sesion` o Bearer), como pide la rúbrica. Ese cambio queda listado en
+`contracts/cambios-incompatibles-aceptados.txt`, y cualquier otro cambio incompatible sigue
+haciendo fallar el pipeline. La versión del contrato sube de 0.1.0 a 0.2.0.

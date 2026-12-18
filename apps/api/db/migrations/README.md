@@ -1,6 +1,10 @@
 # Migraciones de IVA
 
-La demostración lee períodos simulados. El esquema de dominio se definirá junto con el
-contrato de Registro de venta. Cuando se acuerde ese esquema, agrega las migraciones SQL
-versionadas por Goose en esta carpeta. En una base nueva sin migraciones Goose prepara
-su historial de versiones y termina antes del arranque de Go.
+Goose aplica estas migraciones antes de que arranque la API (servicio `migrate` de Compose).
+
+| Migración               | Qué crea                                                                                         |
+| ----------------------- | ------------------------------------------------------------------------------------------------ |
+| `00001_esquema_iva.sql` | `ventas_iva` (ventas con neto e IVA calculados), `idempotencia` y `auditoria` (solo inserciones) |
+
+Para crear una nueva, agrega `0000N_descripcion.sql` con sus secciones `-- +goose Up` y
+`-- +goose Down`. Nunca edites una migración que ya llegó a `main`.

@@ -16,4 +16,5 @@ temporal=$(mktemp -d)
 trap 'rm -rf -- "$temporal"' EXIT
 git show "$base:contracts/openapi.yaml" > "$temporal/openapi.yaml"
 go run "github.com/oasdiff/oasdiff@${OASDIFF_VERSION:-v1.35.0}" \
-  breaking "$temporal/openapi.yaml" contracts/openapi.yaml --fail-on ERR
+  breaking "$temporal/openapi.yaml" contracts/openapi.yaml --fail-on ERR \
+  --err-ignore contracts/cambios-incompatibles-aceptados.txt
