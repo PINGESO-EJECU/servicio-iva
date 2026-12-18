@@ -64,16 +64,10 @@ jobs:
             echo "::error::SonarQube es obligatorio. Configura estos GitHub Actions Secrets: ${faltantes[*]}"
             exit 1
           fi
-      # Desde la transferencia a PINGESO-EJECU, SonarQube Cloud no puede leer los PR desde GitHub
-      # (el proyecto sigue vinculado a la cuenta anterior). Mientras se vincula la org, el PR se
-      # analiza como rama (con el mismo Quality Gate) en vez de como pull request.
       - uses: SonarSource/sonarqube-scan-action@4d1dc0c91ee400dcf8a6dddf2f705ac36542e304 # v8.4.0
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
-        with:
-          args: >-
-            ${{ github.event_name == 'pull_request' && format('-Dsonar.branch.name={0}', github.head_ref) || '' }}
       - uses: SonarSource/sonarqube-quality-gate-action@7a5fffe8e523c40e0c740b6bc2712ab503e52efa # v1.2.1
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
