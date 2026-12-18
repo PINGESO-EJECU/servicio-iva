@@ -31,7 +31,7 @@ catalogs:
       specifier: 2.15.0
       version: 2.15.0
     openapi-fetch:
-      specifier: 0.15.2
+      specifier: 'catalog:'
       version: 0.15.2
     openapi-typescript:
       specifier: 7.13.0
